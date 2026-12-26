@@ -1,0 +1,48 @@
+// Floating top bar: workspaces + focused app | clock + media | tray, volume, battery.
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import qs.common
+
+PanelWindow {
+    id: bar
+    required property ShellScreen modelData
+    screen: modelData
+
+    anchors { top: true; left: true; right: true }
+    margins { top: Theme.barGap; left: Theme.barGap; right: Theme.barGap }
+    implicitHeight: Theme.barHeight
+    color: "transparent"
+    WlrLayershell.namespace: "jollof-bar"
+
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        color: Theme.withAlpha(Theme.surface, 0.94)
+        border.color: Theme.outlineVariant
+        border.width: 1
+    }
+
+    RowLayout {
+        anchors { left: parent.left; leftMargin: Theme.spacingXS; verticalCenter: parent.verticalCenter }
+        spacing: Theme.spacingXS
+        Workspaces {}
+        FocusedApp {}
+    }
+
+    RowLayout {
+        anchors.centerIn: parent
+        spacing: Theme.spacingXS
+        Clock {}
+        Media {}
+    }
+
+    RowLayout {
+        anchors { right: parent.right; rightMargin: Theme.spacingXS; verticalCenter: parent.verticalCenter }
+        spacing: Theme.spacingXS
+        Tray {}
+        Volume {}
+        Battery {}
+    }
+}
