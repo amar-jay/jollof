@@ -1,34 +1,65 @@
-# Hyprland development container (Arch Linux base).
-# Source is NOT baked in: mount your Hyprland checkout at /src.
+# Hyprland + Quickshell development container (Arch Linux base).
+# Sources are NOT baked in: mount them at /src/hyprland, /src/quickshell and /src/tools.
 FROM archlinux:latest
 
 ARG USERNAME=dev
 ARG UID=1000
 ARG GID=1000
 
-# Runtime deps are taken from the repo's own hyprland package metadata so they
-# always match the library versions Arch ships (aquamarine, hyprutils, ...).
+# Toolchain + Hyprland makedeps. Hyprland runtime deps are read from the repo's own
+# hyprland package so they match the libs Arch ships (aquamarine, hyprutils, ...).
 RUN pacman -Syu --noconfirm --needed \
         base-devel git cmake ninja meson pkgconf gdb sudo \
         hyprwayland-scanner hyprland-protocols glaze \
     && deps=$(pacman -Si hyprland | sed -n 's/^Depends On *: //p' \
               | tr -s ' ' '\n' | grep -v '\.so' | sed 's/[<>=].*//' | sort -u) \
     && pacman -S --noconfirm --needed $deps \
-        mesa vulkan-swrast foot seatd xorg-xwayland wayland-utils sway \
-        ttf-dejavu \
     && pacman -Scc --noconfirm
 
-# Dev user whose UID/GID match the host so files in the /src volume stay yours.
+# Quickshell build deps (per Quickshell BUILD.md). On Arch, QtQuick Controls 2,
+# QtQuick Shapes and the core QML modules all ship inside qt6-declarative.
+RUN pacman -S --noconfirm --needed \
+        qt6-base qt6-declarative qt6-svg qt6-wayland qt6-shadertools \
+        spirv-tools cli11 cpptrace jemalloc libpipewire pam polkit glib2 \
+        libxcb libdrm mesa vulkan-headers wayland wayland-protocols \
+    && pacman -Scc --noconfirm
+
+# Go toolchain for custom utilities that talk to Hyprland's IPC sockets / hyprctl.
+RUN pacman -S --noconfirm --needed go && pacman -Scc --noconfirm
+
+# Runtime/test helpers: terminal, Xwayland, software GL, labwc as a headless parent, the
+# shell's fonts (Inter, Material Symbols), and a session bus + PipeWire + notify-send/mpv
+# so the notification, tray, volume and media widgets can be exercised headlessly.
+# labwc is used because aquamarine 0.16 binds xdg_wm_base v6; sway/weston/cage only
+# offer v5 and the nested connection dies with a protocol error.
+# wlroots compositors may ship file capabilities (cap_sys_nice) that Docker's bounding
+# set blocks (exec fails with EPERM), so strip them.
+RUN pacman -S --noconfirm --needed \
+        foot seatd xorg-xwayland wayland-utils labwc vulkan-swrast ttf-dejavu \
+        grim adwaita-cursors \
+        inter-font ttf-material-symbols-variable adwaita-icon-theme \
+        dbus pipewire wireplumber pipewire-pulse libpulse libnotify mpv mpv-mpris \
+    && { setcap -r "$(readlink -f /usr/bin/labwc)" 2>/dev/null || true; } \
+    && pacman -Scc --noconfirm
+
+# Dev user whose UID/GID match the host so files in the mounted sources stay yours.
 RUN groupadd -g ${GID} ${USERNAME} 2>/dev/null || true \
     && useradd -m -u ${UID} -g ${GID} -G video,input,seat -s /bin/bash ${USERNAME} \
     && echo "${USERNAME} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/${USERNAME}
 
-COPY config/hyprland.lua       /home/${USERNAME}/.config/hypr/hyprland.lua
-COPY scripts/run-hyprland.sh   /usr/local/bin/run-hyprland
+COPY config/hyprland.lua      /home/${USERNAME}/.config/hypr/hyprland.lua
+COPY config/quickshell/       /home/${USERNAME}/.config/quickshell/
+COPY scripts/run-hyprland.sh  /usr/local/bin/run-hyprland
 RUN chown -R ${UID}:${GID} /home/${USERNAME}/.config && chmod +x /usr/local/bin/run-hyprland
 
-ENV XDG_RUNTIME_DIR=/tmp/xdg-runtime
+# GOTOOLCHAIN=local: never auto-download another Go; build caches live in the mounted
+# tools dir so incremental builds survive container restarts.
+ENV XDG_RUNTIME_DIR=/tmp/xdg-runtime \
+    GOTOOLCHAIN=local \
+    GOCACHE=/src/tools/.cache/go-build \
+    GOMODCACHE=/src/tools/.cache/go-mod \
+    PATH=/src/tools/bin:/src/hyprland/build:/src/hyprland/build/hyprctl:/src/quickshell/build/src:$PATH
 USER ${USERNAME}
 WORKDIR /src
-VOLUME ["/src"]
+VOLUME ["/src/hyprland", "/src/quickshell", "/src/tools"]
 CMD ["bash"]
