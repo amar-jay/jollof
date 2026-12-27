@@ -13,6 +13,7 @@ Rectangle {
     property bool hasDetails: false
     signal toggled
     signal details
+    signal secondary          // right-click when there is no detail page
 
     implicitHeight: 64
     radius: active ? Theme.radiusXL : Theme.radiusL
@@ -33,7 +34,7 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: e => e.button === Qt.RightButton && root.hasDetails ? root.details() : root.toggled()
+        onClicked: e => e.button !== Qt.RightButton ? root.toggled() : root.hasDetails ? root.details() : root.secondary()
     }
 
     RowLayout {

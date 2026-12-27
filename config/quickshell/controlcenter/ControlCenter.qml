@@ -231,6 +231,18 @@ Scope {
             }
             QuickToggle {
                 Layout.fillWidth: true
+                icon: Recorder.recording ? "stop_circle" : "screen_record"
+                label: "Screen record"
+                sublabel: Recorder.recording ? Recorder.fmt(Recorder.elapsed) : "Right-click: region"
+                active: Recorder.recording
+                hasDetails: false
+                onToggled: { host.open = false; Recorder.recording ? Recorder.stop() : recordDelay.start(); }
+                onSecondary: { host.open = false; regionDelay.start(); }
+                Timer { id: recordDelay; interval: 500; onTriggered: Recorder.start("screen", false) }
+                Timer { id: regionDelay; interval: 500; onTriggered: Recorder.start("region", false) }
+            }
+            QuickToggle {
+                Layout.fillWidth: true
                 visible: PowerProfile.available
                 icon: PowerProfile.glyph
                 label: "Power mode"

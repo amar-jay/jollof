@@ -46,6 +46,7 @@ PanelWindow {
         spacing: Theme.spacingXS
         Clock {}
         Media {}
+        RecordingChip {}
     }
 
     RowLayout {

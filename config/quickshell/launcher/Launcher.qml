@@ -51,6 +51,10 @@ Scope {
         { id: "wallgen", title: "Generate new wallpapers", glyph: "auto_awesome", keys: "wallpaper generate procedural new" },
         { id: "shot-region", title: "Screenshot region", glyph: "screenshot_region", keys: "screenshot capture region area" },
         { id: "shot-screen", title: "Screenshot screen", glyph: "screenshot_monitor", keys: "screenshot capture screen monitor" },
+        { id: "rec-screen", title: "Record screen", glyph: "screen_record", keys: "record video screen capture recording" },
+        { id: "rec-region", title: "Record region", glyph: "screen_record", keys: "record video region area recording" },
+        { id: "rec-stop", title: "Stop recording", glyph: "stop_circle", keys: "stop recording video" },
+        { id: "overview", title: "Workspace overview", glyph: "grid_view", keys: "overview expose workspaces windows" },
         { id: "picker", title: "Pick a colour", glyph: "colorize", keys: "color colour picker eyedropper hyprpicker" },
         { id: "dnd", title: "Toggle Do Not Disturb", glyph: "notifications_off", keys: "dnd do not disturb notifications silence" },
         { id: "nightlight", title: "Toggle night light", glyph: "nightlight", keys: "night light blue filter warm hyprsunset" },
@@ -221,6 +225,10 @@ Scope {
         case "wallgen": Quickshell.execDetached(["sh", "-c", `jollof wallpaper gen -n 8 -seed $(date +%s) -dir ${Paths.shellQuote(Wallpaper.dir + "/jollof")} && qs ipc call wallpaper random`]); break;
         case "shot-region": Hypr.exec("sleep 0.3; jollof screenshot region"); break;
         case "shot-screen": Hypr.exec("sleep 0.3; jollof screenshot screen"); break;
+        case "rec-screen": recTimer.mode = "screen"; recTimer.start(); break;
+        case "rec-region": recTimer.mode = "region"; recTimer.start(); break;
+        case "rec-stop": Recorder.stop(); break;
+        case "overview": Panels.toggle("overview"); break;
         case "picker": Hypr.exec("sleep 0.3; hyprpicker -a -f hex && notify-send -a 'Colour picker' \"$(wl-paste)\" 'Copied to clipboard'"); break;
         case "dnd": Settings.data.notifications.dnd = !Settings.data.notifications.dnd; break;
         case "nightlight": Settings.data.nightLight.enabled = !Settings.data.nightLight.enabled; break;
@@ -228,6 +236,8 @@ Scope {
         case "settings": Panels.toggle("settings"); break;
         }
     }
+
+    Timer { id: recTimer; property string mode; interval: 400; onTriggered: Recorder.start(mode, false) }
 
     // ------------------------------------------------------------------ data sources
     function loadClipboard() {

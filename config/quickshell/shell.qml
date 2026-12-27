@@ -11,6 +11,7 @@ import qs.controlcenter
 import qs.calendar
 import qs.lock
 import qs.powermenu
+import qs.overview
 import qs.services
 import qs.notifications
 import qs.osd
@@ -37,6 +38,7 @@ ShellRoot {
     PowerMenu {}
 
     // instantiate background services that have no UI of their own
-    Component.onCompleted: [NightLight.enabled, PowerProfile.available, Brightness.available, Weather.enabled]
-    VolumeOsd {}
+    Component.onCompleted: [NightLight.enabled, PowerProfile.available, Brightness.available, Weather.enabled, Recorder.recording]
+    Osd {}
+    Overview {}
 }
