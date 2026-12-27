@@ -53,7 +53,7 @@ Item {
         width: parent.width
         implicitHeight: layout.implicitHeight + (root.popup ? Theme.spacingL : Theme.spacingM) * 2
         radius: root.popup ? Theme.radiusXL : Theme.radiusL
-        color: root.popup ? Theme.surfaceContainer : Theme.surfaceContainerHigh
+        color: root.popup ? Theme.glass(Theme.surfaceContainer) : Theme.tile(Theme.surfaceContainerHigh)
         border.width: root.popup ? 1 : 0
         border.color: root.critical ? Theme.error : Theme.outlineVariant
         opacity: root.shown ? 1 : 0

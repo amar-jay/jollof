@@ -44,8 +44,8 @@ hl.config({
         blur = {
             enabled = true,
             variant = "kawase",     -- Settings → Appearance → Blur style overrides this (see below)
-            size = 8,
-            passes = 3,
+            size = 6,               -- Settings → Blur strength overrides size and passes
+            passes = 2,
             noise = 0.02,           -- grain, hides banding
             contrast = 1.0,
             brightness = 0.9,

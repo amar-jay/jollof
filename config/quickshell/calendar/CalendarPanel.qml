@@ -26,7 +26,7 @@ Scope {
                     y: Theme.barAtBottom ? parent.height - height - Theme.barHeight - Theme.barGap * 2 : Theme.barHeight + Theme.barGap * 2
                     height: col.implicitHeight + Theme.spacingL * 2
                     radius: Theme.radiusXXL
-                    color: Theme.surfaceContainer
+                    color: Theme.glass(Theme.surfaceContainer)
                     border.color: Theme.outlineVariant
                     border.width: 1
                     opacity: host.shown ? 1 : 0
@@ -144,7 +144,7 @@ Scope {
                             visible: Weather.enabled && Weather.ready
                             implicitHeight: wcol.implicitHeight + Theme.spacingM * 2
                             radius: Theme.radiusXL
-                            color: Theme.surfaceContainerHigh
+                            color: Theme.tile(Theme.surfaceContainerHigh)
                             ColumnLayout {
                                 id: wcol
                                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spacingM }

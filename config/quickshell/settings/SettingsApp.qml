@@ -46,7 +46,7 @@ Scope {
             implicitWidth: 1040
             implicitHeight: 700
             minimumSize: Qt.size(760, 480)
-            color: Theme.surface
+            color: Theme.glass(Theme.surface)
             visible: true
             onVisibleChanged: if (!visible) app.open = false
 
@@ -58,7 +58,7 @@ Scope {
                 Rectangle {
                     Layout.fillHeight: true
                     implicitWidth: 232
-                    color: Theme.surfaceContainerLow
+                    color: Theme.tile(Theme.surfaceContainerLow)
                     ColumnLayout {
                         anchors { fill: parent; margins: Theme.spacingM }
                         spacing: Theme.spacingXS
@@ -334,6 +334,27 @@ Scope {
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.cfg.blurStyle = blurCard.modelData.id }
                     }
                 }
+            }
+            SettingRow {
+                title: "Blur strength"
+                description: "Lighter keeps soft shapes behind the glass (frost shows best); stronger smooths everything out."
+                Slider {
+                    implicitWidth: 220
+                    value: app.cfg.blurStrength
+                    onMoved: v => app.cfg.blurStrength = Math.round(v * 100) / 100
+                }
+                Number { text: Compositor.strengthLabel(app.cfg.blurStrength) }
+            }
+            SettingRow {
+                title: "Panel transparency"
+                description: "How much of the glass shows through the bar, dock, panels and popups. Higher is glassier; lower is easier to read over busy wallpapers."
+                Slider {
+                    implicitWidth: 220
+                    to: 0.65
+                    value: 1 - app.cfg.panelOpacity
+                    onMoved: v => app.cfg.panelOpacity = Math.round((1 - v) * 100) / 100
+                }
+                Number { text: Math.round((1 - app.cfg.panelOpacity) * 100) + "%" }
             }
         }
     }

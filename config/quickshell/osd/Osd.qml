@@ -59,7 +59,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
-                color: Theme.surfaceContainer
+                color: Theme.glass(Theme.surfaceContainer)
                 border.color: Theme.outlineVariant
                 border.width: 1
                 opacity: root.shown ? 1 : 0

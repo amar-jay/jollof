@@ -19,7 +19,7 @@ Rectangle {
     visible: !!player
     implicitHeight: 168
     radius: Theme.radiusXL
-    color: Theme.surfaceContainerHigh
+    color: Theme.tile(Theme.surfaceContainerHigh)
     clip: true
 
     function fmt(s) {

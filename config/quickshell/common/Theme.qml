@@ -135,8 +135,14 @@ Singleton {
     readonly property real fontSizeDisplay: 64
     readonly property real iconSize: 18
 
-    // translucent panels let Hyprland's layer blur show through
-    readonly property real panelAlpha: 0.82
+    // Translucent panels let Hyprland's layer blur (Settings -> Blur style) show through.
+    // Settings -> Panel transparency sets it; 0.35 is the floor because Hyprland skips blurring
+    // pixels below the layer rules' ignore_alpha (0.25) and text needs some backing.
+    readonly property real panelAlpha: Math.max(0.35, Math.min(1, Settings.data.panelOpacity ?? 0.75))
+    // surfaces inside a panel (tiles, fields, cards) stay a little more solid for legibility
+    readonly property real tileAlpha: 1 - (1 - panelAlpha) * 0.6
+    function glass(c) { return withAlpha(c, panelAlpha); }
+    function tile(c) { return withAlpha(c, tileAlpha); }
 
     // ---------------------------------------------------------------- bar geometry
     readonly property real barHeight: 40

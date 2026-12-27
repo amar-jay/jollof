@@ -86,7 +86,7 @@ Scope {
                                     implicitWidth: area.cardW
                                     implicitHeight: area.cardH
                                     radius: Theme.radiusL
-                                    color: Theme.withAlpha(Theme.surfaceContainer, 0.85)
+                                    color: Theme.tile(Theme.surfaceContainer)
                                     border.width: drop.containsDrag ? 3 : wsCol.isSelected || wsCol.isFocused ? 2 : 1
                                     border.color: drop.containsDrag ? Theme.tertiary : wsCol.isSelected ? Theme.primary : wsCol.isFocused ? Theme.secondary : Theme.outlineVariant
                                     clip: true

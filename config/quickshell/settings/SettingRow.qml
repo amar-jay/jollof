@@ -12,7 +12,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: Math.max(64, inner.implicitHeight + Theme.spacingM * 2)
     radius: Theme.radiusL
-    color: Theme.surfaceContainerLow
+    color: Theme.tile(Theme.surfaceContainerLow)
 
     RowLayout {
         id: inner

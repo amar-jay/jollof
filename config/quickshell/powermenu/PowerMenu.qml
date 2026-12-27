@@ -73,7 +73,7 @@ Scope {
                                 implicitWidth: 128
                                 implicitHeight: 140
                                 radius: selected ? Theme.radiusXXL * 1.4 : Theme.radiusXXL
-                                color: confirming ? Theme.error : selected ? Theme.primary : Theme.surfaceContainerHigh
+                                color: confirming ? Theme.error : selected ? Theme.primary : Theme.tile(Theme.surfaceContainerHigh)
                                 Behavior on radius { Anim {} }
                                 Behavior on color { ColorAnim {} }
                                 scale: tileMouse.pressed ? 0.95 : 1

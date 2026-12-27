@@ -342,7 +342,7 @@ Scope {
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height * 0.14
             radius: Theme.radiusXXL
-            color: Theme.surfaceContainer
+            color: Theme.glass(Theme.surfaceContainer)
             border.color: Theme.outlineVariant
             border.width: 1
             opacity: win.shown ? 1 : 0
@@ -363,7 +363,7 @@ Scope {
                     Layout.fillWidth: true
                     implicitHeight: 52
                     radius: height / 2
-                    color: Theme.surfaceContainerHighest
+                    color: Theme.tile(Theme.surfaceContainerHighest)
                     RowLayout {
                         anchors { fill: parent; leftMargin: Theme.spacingL; rightMargin: Theme.spacingS }
                         spacing: Theme.spacingM

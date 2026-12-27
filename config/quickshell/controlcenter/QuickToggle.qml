@@ -17,7 +17,7 @@ Rectangle {
 
     implicitHeight: 64
     radius: active ? Theme.radiusXL : Theme.radiusL
-    color: active ? Theme.primary : Theme.surfaceContainerHigh
+    color: active ? Theme.primary : Theme.tile(Theme.surfaceContainerHigh)
     Behavior on color { ColorAnim {} }
     Behavior on radius { Anim {} }
 
@@ -47,7 +47,7 @@ Rectangle {
             implicitWidth: 40
             implicitHeight: 40
             radius: 20
-            color: root.active ? Theme.withAlpha(Theme.primaryText, 0.14) : Theme.surfaceContainerHighest
+            color: root.active ? Theme.withAlpha(Theme.primaryText, 0.14) : Theme.tile(Theme.surfaceContainerHighest)
             Icon {
                 anchors.centerIn: parent
                 name: root.icon

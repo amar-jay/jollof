@@ -61,6 +61,8 @@ Singleton {
             property string accentColor: "#8f6cd6"    // used when dynamicColors is false
             property real cornerScale: 1.0
             property string blurStyle: "kawase"       // off | kawase | frost | acrylic | prism | aurora | haze
+            property real panelOpacity: 0.75          // 0.35 (glassy) .. 1 (solid) for the bar, dock and panels
+            property real blurStrength: 0.5           // 0 light .. 1 strong (Kawase radius and passes)
             property bool animations: true
 
             property JsonObject bar: JsonObject {

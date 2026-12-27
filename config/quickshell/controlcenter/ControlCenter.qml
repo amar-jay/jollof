@@ -36,7 +36,7 @@ Scope {
                     y: Theme.barAtBottom ? parent.height - height - Theme.barHeight - Theme.barGap * 2 : Theme.barHeight + Theme.barGap * 2
                     height: Math.min(parent.height - Theme.barHeight - Theme.barGap * 4, body.implicitHeight + Theme.spacingL * 2)
                     radius: Theme.radiusXXL
-                    color: Theme.surfaceContainer
+                    color: Theme.glass(Theme.surfaceContainer)
                     border.color: Theme.outlineVariant
                     border.width: 1
                     clip: true
@@ -84,7 +84,7 @@ Scope {
         Layout.fillWidth: true
         implicitHeight: col.implicitHeight + Theme.spacingM * 2
         radius: Theme.radiusXL
-        color: Theme.surfaceContainerHigh
+        color: Theme.tile(Theme.surfaceContainerHigh)
         ColumnLayout { id: col; anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spacingM } spacing: Theme.spacingS }
     }
     component SliderRow: RowLayout {
@@ -361,7 +361,7 @@ Scope {
                     Layout.fillWidth: true
                     implicitHeight: 44
                     radius: 22
-                    color: Theme.surfaceContainerHighest
+                    color: Theme.tile(Theme.surfaceContainerHighest)
                     RowLayout {
                         anchors { fill: parent; leftMargin: Theme.spacingL; rightMargin: Theme.spacingXS }
                         TextInput {
