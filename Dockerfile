@@ -45,10 +45,12 @@ RUN pacman -S --noconfirm --needed \
 # Desktop toolkit the shell drives: theming (matugen), clipboard (cliphist), capture
 # (grim/slurp/satty/wf-recorder), calculator (qalc), night light, colour picker, input
 # synthesis for headless tests (wtype), plus icon/GTK themes and a Nerd Font for foot.
+# btop ships cap_perfmon, which Docker's bounding set blocks like labwc's caps above.
 RUN pacman -S --noconfirm --needed \
         matugen cliphist wl-clipboard slurp satty wf-recorder libqalculate \
         brightnessctl playerctl hyprsunset hyprpicker wtype xdg-utils \
         papirus-icon-theme adw-gtk-theme ttf-jetbrains-mono-nerd btop fastfetch \
+    && { setcap -r "$(readlink -f /usr/bin/btop)" 2>/dev/null || true; } \
     && pacman -Scc --noconfirm
 
 # Dev user whose UID/GID match the host so files in the mounted sources stay yours.
