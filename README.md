@@ -12,7 +12,7 @@ GTK apps and btop. On first start, jollof generates its own procedural wallpaper
 | **Theming** | matugen palettes from the wallpaper (or a fixed accent), 9 scheme styles, light/dark, palette cross-fade, wallpaper parallax |
 | **Tools** | `jollof` Go CLI (system stats, wallpaper generator, theming, screenshots) · screen recorder · clipboard history · emoji picker · calculator · colour picker · night light · keep-awake · idle lock/DPMS/suspend |
 | **Compositor** | rotating gradient borders · soft themed shadows · Dual-Kawase blur (windows, popups, shell layers) with noise and vibrancy · spring window, fullscreen and workspace transitions · per-layer slide animations · inactive dimming · interactive trackpad gestures |
-| **Configs** | Hyprland (Lua, modular, 88 described binds), foot, GTK 3/4, btop, fastfetch, matugen templates |
+| **Configs** | Hyprland (Lua, modular, 90 described binds), Neovim (LazyVim) and tmux from amar-jay/.dotfiles, foot, GTK 3/4, btop, fastfetch, matugen templates |
 
 ## Contents
 
@@ -22,6 +22,7 @@ config/                       dotfiles, installed to ~/.config
   hypr/jollof/                look, input, rules, binds, autostart, colors (generated)
   quickshell/                 the shell (see "Shell architecture")
   jollof/matugen/             matugen config + templates for every themed app
+  nvim/ tmux/                 amar-jay's LazyVim and tmux configs (+ a jollof colourscheme)
   foot/ gtk-3.0/ gtk-4.0/ btop/ fastfetch/
 tools/                        Go module: hypr/ IPC client, cmd/jollof CLI, cmd/hyprinfo example
 scripts/build.sh              build Hyprland, Quickshell and the Go tools in Docker
@@ -64,6 +65,7 @@ All binds have descriptions. **Settings → Keybinds** lists every one, read liv
 | `Super V` | Clipboard history | `Super .` | Emoji picker |
 | `Super N` | Control centre | `Super C` | Calendar |
 | `Super ,` | Settings | `Super Esc` | Power menu |
+| `Super Shift Return` | Terminal in tmux (session `main`) | `Super Alt Return` | Neovim |
 | `Super L` | Lock | `Super Return` | Terminal |
 | `Print` / `Shift Print` / `Ctrl Print` | Screenshot region / screen / window | `Super Shift S` | Region screenshot → annotate (satty) |
 | `Super Shift R` | Record screen (again to stop) | `Super Alt R` | Record a region |
@@ -103,6 +105,21 @@ All in `config/hypr/jollof/look.lua` and `rules.lua`; colours come from the wall
 * **Layers:** the bar and dock slide in from their edge and notifications from the right. The
   full-screen popouts (launcher, overview, panels, power menu) and the OSD animate their own
   content, so Hyprland's layer animation is turned off for them.
+
+### Neovim and tmux
+
+Both configs come from [amar-jay/.dotfiles](https://github.com/amar-jay/.dotfiles) (nvim from
+`amar-jay/my-lazyvim-conf`). Plugins install on first start (LazyVim via lazy.nvim, tmux via tpm).
+
+* **tmux** — prefix `Ctrl a`, `|` / `_` split, `Ctrl h j k l` move between tmux panes and Neovim
+  splits (vim-tmux-navigator), mouse on, vi copy mode copying to the Wayland clipboard. The
+  status bar and borders take the wallpaper colours from `~/.config/tmux/jollof.conf`; delete
+  the `source-file` line in `tmux.conf` to go back to the original orange/purple theme.
+* **Neovim** — LazyVim with telescope, LSPs via Mason, Copilot, and the Codex sidekick
+  (`Space aa`). It keeps its `onedark` theme; `:colorscheme jollof` switches to the wallpaper
+  palette, which then follows wallpaper changes live (make it the default in
+  `lua/common/lazy.lua`).
+* Terminal apps (nvim, btop, ...) launched from the launcher or dock open in your terminal.
 
 ### Launcher prefixes
 
@@ -171,6 +188,8 @@ wallpaper ──► jollof theme apply IMG -mode dark -scheme tonal-spot
                       ~/.config/foot/colors.ini           → terminal, ANSI colours harmonised to the wallpaper
                       ~/.config/gtk-{3,4}.0/colors.css    → libadwaita / adw-gtk3 named colours
                       ~/.config/btop/themes/jollof.theme
+                      ~/.config/tmux/jollof.conf          → tmux status bar, borders, copy mode
+                      ~/.local/state/jollof/nvim-palette.lua → `:colorscheme jollof` (applies live)
 ```
 
 To theme another app, add a `[templates.x]` block to `config/jollof/matugen/config.toml`, using

@@ -1,3 +1,6 @@
 hyprland-src/
 quickshell-src/
 out/
+# written by Neovim/tmux when config/ is symlinked (install.sh --link)
+config/nvim/lazy-lock.json
+config/tmux/plugins/

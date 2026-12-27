@@ -33,3 +33,13 @@ output_path = "~/.config/gtk-4.0/colors.css"
 [templates.btop]
 input_path  = "~/.config/jollof/matugen/templates/btop.theme"
 output_path = "~/.config/btop/themes/jollof.theme"
+
+[templates.tmux]
+input_path  = "~/.config/jollof/matugen/templates/tmux.conf"
+output_path = "~/.config/tmux/jollof.conf"
+# reload the whole config (not just jollof.conf) so tpm plugins re-fill their #{...} widgets
+post_hook   = "tmux source-file ~/.config/tmux/tmux.conf >/dev/null 2>&1 || true"
+
+[templates.nvim]
+input_path  = "~/.config/jollof/matugen/templates/nvim-palette.lua"
+output_path = "~/.local/state/jollof/nvim-palette.lua"

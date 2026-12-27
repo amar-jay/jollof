@@ -53,17 +53,27 @@ RUN pacman -S --noconfirm --needed \
     && { setcap -r "$(readlink -f /usr/bin/btop)" 2>/dev/null || true; } \
     && pacman -Scc --noconfirm
 
+# Terminal workflow: Neovim (amar-jay's LazyVim config) and tmux, plus what LazyVim's pickers,
+# Mason and treesitter expect: ripgrep, fd, fzf, lazygit/gitui, node/npm, the tree-sitter CLI.
+RUN pacman -S --noconfirm --needed \
+        neovim tmux ripgrep fd fzf lazygit gitui nodejs npm tree-sitter-cli unzip wget \
+    && pacman -Scc --noconfirm
+
 # Dev user whose UID/GID match the host so files in the mounted sources stay yours.
 RUN groupadd -g ${GID} ${USERNAME} 2>/dev/null || true \
     && useradd -m -u ${UID} -g ${GID} -G video,input,seat -s /bin/bash ${USERNAME} \
     && echo "${USERNAME} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/${USERNAME} \
     && echo "${USERNAME}:${USERNAME}" | chpasswd   # test-only password so the lock screen's PAM login works
 
-# All dotfiles (hypr, quickshell, jollof, foot, gtk, btop) land in ~/.config.
+# All dotfiles (hypr, quickshell, jollof, foot, gtk, btop, nvim, tmux) land in ~/.config.
 COPY config/                  /home/${USERNAME}/.config/
 COPY scripts/run-hyprland.sh  /usr/local/bin/run-hyprland
-# `qs` is the short name installs provide; point it at the mounted dev build.
-RUN chown -R ${UID}:${GID} /home/${USERNAME}/.config && chmod +x /usr/local/bin/run-hyprland \
+# Plugin dirs exist up front so `make up/view` can mount persistent volumes over them;
+# `qs` is the short name installs provide, pointed at the mounted dev build.
+RUN mkdir -p /home/${USERNAME}/.local/share/nvim /home/${USERNAME}/.local/state \
+             /home/${USERNAME}/.config/tmux/plugins \
+    && chown -R ${UID}:${GID} /home/${USERNAME}/.config /home/${USERNAME}/.local \
+    && chmod +x /usr/local/bin/run-hyprland \
     && ln -sf /src/quickshell/build/src/quickshell /usr/local/bin/qs
 
 # GOTOOLCHAIN=local: never auto-download another Go; build caches live in the mounted

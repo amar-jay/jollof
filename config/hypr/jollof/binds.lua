@@ -11,6 +11,8 @@ local exec = hl.dsp.exec_cmd
 
 -- apps
 bind(mod .. " + Return",        exec(JOLLOF.terminal),    "Terminal")
+bind(mod .. " + SHIFT + Return", exec(JOLLOF.terminal .. " -e tmux new-session -A -s main"), "Terminal in tmux (attaches to 'main')")
+bind(mod .. " + ALT + Return",  exec(JOLLOF.terminal .. " -e " .. JOLLOF.editor), "Neovim")
 bind(mod .. " + E",             exec(JOLLOF.fileManager), "File manager")
 bind(mod .. " + B",             exec(JOLLOF.browser),     "Browser")
 

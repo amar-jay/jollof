@@ -31,7 +31,10 @@ JOLLOF = {
     terminal    = "foot",
     fileManager = "nautilus",
     browser     = "firefox",
+    editor      = "nvim",
 }
+hl.env("EDITOR", JOLLOF.editor)
+hl.env("VISUAL", JOLLOF.editor)
 
 require("jollof.look")
 require("jollof.input")

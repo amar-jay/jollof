@@ -29,6 +29,7 @@ PACKAGES=(
     brightnessctl playerctl hyprsunset hyprpicker wtype xdg-utils libnotify
     pipewire wireplumber pipewire-pulse networkmanager bluez bluez-utils power-profiles-daemon
     foot btop fastfetch
+    neovim tmux git ripgrep fd fzf lazygit gitui nodejs npm tree-sitter-cli unzip
     inter-font ttf-material-symbols-variable ttf-jetbrains-mono-nerd noto-fonts-emoji
     papirus-icon-theme adw-gtk-theme adwaita-cursors
     go

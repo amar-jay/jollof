@@ -72,7 +72,7 @@ Singleton {
             property JsonObject dock: JsonObject {
                 property bool enabled: true
                 property bool autoHide: false
-                property var pinned: ["foot", "org.gnome.Nautilus", "firefox", "code", "btop", "org.gnome.Settings"]
+                property var pinned: ["foot", "org.gnome.Nautilus", "firefox", "code", "org.neovim.nvim", "btop", "org.gnome.Settings"]
             }
             property JsonObject desktop: JsonObject {
                 property bool clock: true
