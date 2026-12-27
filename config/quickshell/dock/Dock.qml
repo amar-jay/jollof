@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.common
+import qs.services
 
 PanelWindow {
     id: dock
@@ -13,7 +14,7 @@ PanelWindow {
     screen: modelData
 
     // --- config (was configs/default.json in widgets-collection) ---
-    property list<string> pinned: ["foot", "org.gnome.Nautilus", "firefox", "code", "org.gnome.Settings"]
+    readonly property var pinned: Settings.data.dock.pinned ?? []
     property int iconSize: 44
     property real scaleFactor: 0.45   // extra size of the hovered icon
     property int falloff: 3            // how many neighbours grow with it
@@ -30,6 +31,7 @@ PanelWindow {
         .map(t => (t.lastIpcObject?.class ?? "").toLowerCase()).filter(c => c)
     property int current: -1
 
+    visible: Settings.data.dock.enabled
     anchors.bottom: true
     margins.bottom: Theme.barGap
     implicitWidth: tray.width + iconSize * 2

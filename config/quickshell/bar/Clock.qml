@@ -2,10 +2,11 @@
 import QtQuick
 import Quickshell
 import qs.common
+import qs.services
 
 Pill {
     id: root
-    property bool showSeconds: false
+    property bool showSeconds: Settings.data.bar.showSeconds
 
     onClicked: showSeconds = !showSeconds
 
@@ -19,7 +20,7 @@ Pill {
         color: Theme.surfaceVariantText
     }
     Label {
-        text: Qt.formatDateTime(clock.date, root.showSeconds ? "HH:mm:ss" : "HH:mm")
+        text: Qt.formatDateTime(clock.date, (Settings.data.bar.use24h ? "HH:mm" : "h:mm") + (root.showSeconds ? ":ss" : "") + (Settings.data.bar.use24h ? "" : " AP"))
         font.weight: Font.Bold
         font.features: ({ "tnum": 1 })
     }

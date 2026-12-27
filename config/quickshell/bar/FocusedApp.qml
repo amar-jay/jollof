@@ -11,8 +11,10 @@ Pill {
 
     // Quickshell only learns the active window from events, so right after startup fall back
     // to the client Hyprland reports as most recently focused (focusHistoryID 0).
-    readonly property var toplevel: Hyprland.activeToplevel
+    readonly property var candidate: Hyprland.activeToplevel
         ?? Hyprland.toplevels.values.find(t => t.lastIpcObject?.focusHistoryID === 0) ?? null
+    // hide on an empty workspace instead of showing the last window from elsewhere
+    readonly property var toplevel: candidate && candidate.workspace?.id === Hyprland.focusedWorkspace?.id ? candidate : null
     readonly property string appClass: toplevel?.lastIpcObject?.class ?? ""
     readonly property var entry: appClass ? DesktopEntries.heuristicLookup(appClass) : null
     readonly property string iconSource: entry?.icon ? Quickshell.iconPath(entry.icon, true) : ""

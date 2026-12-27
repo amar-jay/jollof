@@ -7,8 +7,13 @@ import qs.bar
 import qs.dock
 import qs.notifications
 import qs.osd
+import qs.wallpaper
 
 ShellRoot {
+    Variants {
+        model: Quickshell.screens
+        Background {}
+    }
     Variants {
         model: Quickshell.screens
         Bar {}

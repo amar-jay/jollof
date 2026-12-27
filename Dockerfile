@@ -42,15 +42,27 @@ RUN pacman -S --noconfirm --needed \
     && { setcap -r "$(readlink -f /usr/bin/labwc)" 2>/dev/null || true; } \
     && pacman -Scc --noconfirm
 
+# Desktop toolkit the shell drives: theming (matugen), clipboard (cliphist), capture
+# (grim/slurp/satty/wf-recorder), calculator (qalc), night light, colour picker, input
+# synthesis for headless tests (wtype), plus icon/GTK themes and a Nerd Font for foot.
+RUN pacman -S --noconfirm --needed \
+        matugen cliphist wl-clipboard slurp satty wf-recorder libqalculate \
+        brightnessctl playerctl hyprsunset hyprpicker wtype xdg-utils \
+        papirus-icon-theme adw-gtk-theme ttf-jetbrains-mono-nerd btop fastfetch \
+    && pacman -Scc --noconfirm
+
 # Dev user whose UID/GID match the host so files in the mounted sources stay yours.
 RUN groupadd -g ${GID} ${USERNAME} 2>/dev/null || true \
     && useradd -m -u ${UID} -g ${GID} -G video,input,seat -s /bin/bash ${USERNAME} \
-    && echo "${USERNAME} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/${USERNAME}
+    && echo "${USERNAME} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/${USERNAME} \
+    && echo "${USERNAME}:${USERNAME}" | chpasswd   # test-only password so the lock screen's PAM login works
 
-COPY config/hyprland.lua      /home/${USERNAME}/.config/hypr/hyprland.lua
-COPY config/quickshell/       /home/${USERNAME}/.config/quickshell/
+# All dotfiles (hypr, quickshell, jollof, foot, gtk, btop) land in ~/.config.
+COPY config/                  /home/${USERNAME}/.config/
 COPY scripts/run-hyprland.sh  /usr/local/bin/run-hyprland
-RUN chown -R ${UID}:${GID} /home/${USERNAME}/.config && chmod +x /usr/local/bin/run-hyprland
+# `qs` is the short name installs provide; point it at the mounted dev build.
+RUN chown -R ${UID}:${GID} /home/${USERNAME}/.config && chmod +x /usr/local/bin/run-hyprland \
+    && ln -sf /src/quickshell/build/src/quickshell /usr/local/bin/qs
 
 # GOTOOLCHAIN=local: never auto-download another Go; build caches live in the mounted
 # tools dir so incremental builds survive container restarts.

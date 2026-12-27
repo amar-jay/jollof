@@ -5,8 +5,17 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
 
+-- Colours generated from the wallpaper by `jollof theme apply` (falls back to defaults).
+local ok, colors = pcall(require, "jollof.colors")
+if not ok then
+    colors = { active_border = "rgba(d0bcffee)", inactive_border = "rgba(49454faa)", shadow = "rgba(00000099)" }
+end
+
 hl.config({
-    general     = { gaps_in = 4, gaps_out = 8, border_size = 2 },
+    general     = {
+        gaps_in = 4, gaps_out = 8, border_size = 2,
+        col = { active_border = colors.active_border, inactive_border = colors.inactive_border },
+    },
     decoration  = { rounding = 6 },
     animations  = { enabled = false },   -- keeps software/nested sessions snappy
     misc        = { disable_hyprland_logo = true, disable_splash_rendering = true },

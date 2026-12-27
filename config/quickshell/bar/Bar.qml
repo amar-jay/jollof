@@ -4,14 +4,15 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.common
+import qs.services
 
 PanelWindow {
     id: bar
     required property ShellScreen modelData
     screen: modelData
 
-    anchors { top: true; left: true; right: true }
-    margins { top: Theme.barGap; left: Theme.barGap; right: Theme.barGap }
+    anchors { top: !Theme.barAtBottom; bottom: Theme.barAtBottom; left: true; right: true }
+    margins { top: Theme.barGap; bottom: Theme.barGap; left: Theme.barGap; right: Theme.barGap }
     implicitHeight: Theme.barHeight
     color: "transparent"
     WlrLayershell.namespace: "jollof-bar"
@@ -27,7 +28,7 @@ PanelWindow {
     RowLayout {
         anchors { left: parent.left; leftMargin: Theme.spacingXS; verticalCenter: parent.verticalCenter }
         spacing: Theme.spacingXS
-        Workspaces {}
+        Workspaces { minimumShown: Settings.data.bar.workspaces }
         FocusedApp {}
     }
 
@@ -41,6 +42,7 @@ PanelWindow {
     RowLayout {
         anchors { right: parent.right; rightMargin: Theme.spacingXS; verticalCenter: parent.verticalCenter }
         spacing: Theme.spacingXS
+        SysStats {}
         Tray {}
         Volume {}
         Battery {}

@@ -1,0 +1,85 @@
+// User settings, persisted to ~/.config/jollof/settings.json. Edits from the Settings panel
+// write back immediately; hand edits to the file are picked up live.
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+    readonly property alias data: adapter
+    property bool ready: false
+
+    FileView {
+        id: file
+        path: Paths.settingsFile
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.ready = true
+        onLoadFailed: err => {
+            // first run: write the defaults below
+            if (err === FileViewError.FileNotFound) writeAdapter();
+            root.ready = true;
+        }
+        onAdapterUpdated: writeAdapter()
+
+        JsonAdapter {
+            id: adapter
+
+            // --- appearance ---
+            property string wallpaper: ""
+            property string wallpaperDir: ""          // empty: ~/Pictures/Wallpapers
+            property bool parallax: true              // wallpaper drifts with the workspace
+            property string themeMode: "dark"         // dark | light
+            property string scheme: "tonal-spot"      // matugen scheme
+            property bool dynamicColors: true         // colours from the wallpaper
+            property string accentColor: "#8f6cd6"    // used when dynamicColors is false
+            property real cornerScale: 1.0
+            property bool animations: true
+
+            property JsonObject bar: JsonObject {
+                property string position: "top"       // top | bottom
+                property bool showSysStats: true
+                property bool showSeconds: false
+                property bool use24h: true
+                property int workspaces: 5            // minimum workspace dots
+            }
+            property JsonObject dock: JsonObject {
+                property bool enabled: true
+                property bool autoHide: false
+                property var pinned: ["foot", "org.gnome.Nautilus", "firefox", "code", "btop", "org.gnome.Settings"]
+            }
+            property JsonObject desktop: JsonObject {
+                property bool clock: true
+            }
+            property JsonObject notifications: JsonObject {
+                property bool dnd: false
+                property int timeout: 6               // seconds
+                property int historyLimit: 100
+            }
+            property JsonObject idle: JsonObject {
+                property int lockMinutes: 5           // 0 disables
+                property int screenOffMinutes: 8
+                property int suspendMinutes: 0
+            }
+            property JsonObject nightLight: JsonObject {
+                property bool enabled: false
+                property int temperature: 4500
+            }
+            property JsonObject weather: JsonObject {
+                property bool enabled: false
+                property real latitude: 0
+                property real longitude: 0
+                property string city: ""
+                property bool fahrenheit: false
+            }
+            property JsonObject apps: JsonObject {
+                property string terminal: "foot"
+                property string fileManager: "nautilus"
+                property string browser: "firefox"
+                property string searchUrl: "https://duckduckgo.com/?q=%s"
+            }
+        }
+    }
+}
