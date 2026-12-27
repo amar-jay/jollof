@@ -85,7 +85,7 @@ Item {
             anchors.verticalCenterOffset: parent.height * 0.12
             spacing: Theme.spacingM
 
-            Rectangle {
+            ClippingRectangle {     // clips the photo to the circle
                 Layout.alignment: Qt.AlignHCenter
                 implicitWidth: 84; implicitHeight: 84; radius: 42
                 color: Theme.primaryContainer
@@ -99,7 +99,7 @@ Item {
                     font.pixelSize: 36; font.weight: Font.Bold
                     color: Theme.primaryContainerText
                 }
-                Image { id: avatar; anchors.fill: parent; source: Paths.url(Paths.avatar); fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready }
+                Image { id: avatar; anchors.fill: parent; source: Paths.avatarUrl; fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready }
             }
             Label {
                 Layout.alignment: Qt.AlignHCenter

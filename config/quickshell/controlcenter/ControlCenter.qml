@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import qs.common
@@ -135,10 +136,9 @@ Scope {
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.spacingM
-            Rectangle {
+            ClippingRectangle {     // clips the photo to the circle
                 implicitWidth: 48; implicitHeight: 48; radius: 24
                 color: Theme.primaryContainer
-                clip: true
                 Label {
                     anchors.centerIn: parent
                     visible: avatar.status !== Image.Ready
@@ -146,7 +146,7 @@ Scope {
                     font.pixelSize: 22; font.weight: Font.Bold
                     color: Theme.primaryContainerText
                 }
-                Image { id: avatar; anchors.fill: parent; source: Paths.url(Paths.avatar); fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready; cache: false }
+                Image { id: avatar; anchors.fill: parent; source: Paths.avatarUrl; fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready; cache: false }
             }
             ColumnLayout {
                 Layout.fillWidth: true

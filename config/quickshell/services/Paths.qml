@@ -2,8 +2,10 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 Singleton {
+    id: root
     readonly property string home: Quickshell.env("HOME")
     readonly property string user: Quickshell.env("USER") || Quickshell.env("LOGNAME") || home.split("/").pop()
     readonly property string config: Quickshell.env("XDG_CONFIG_HOME") || home + "/.config"
@@ -19,6 +21,19 @@ Singleton {
     readonly property string screenshots: pictures + "/Screenshots"
     readonly property string recordings: home + "/Videos/Recordings"
     readonly property string avatar: home + "/.face"
+    // empty until ~/.face exists, so Image doesn't warn on every open
+    readonly property string avatarUrl: avatarFile.exists ? "file://" + avatar : ""
+
+    FileView {
+        id: avatarFile
+        property bool exists: false
+        path: root.avatar
+        watchChanges: true
+        printErrors: false
+        onLoaded: exists = true
+        onLoadFailed: exists = false
+        onFileChanged: reload()
+    }
 
     function url(path) { return path.startsWith("/") ? "file://" + path : path; }
     function shellQuote(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
