@@ -10,6 +10,30 @@ Singleton {
     readonly property alias data: adapter
     property bool ready: false
 
+    // qs ipc call settings set bar.position bottom | get weather.city
+    // Values are parsed as JSON when possible (true, 5, ["a"]), otherwise kept as strings.
+    function resolve(path) {
+        const parts = path.split(".");
+        let obj = adapter;
+        for (let i = 0; i < parts.length - 1; i++) obj = obj?.[parts[i]];
+        return [obj, parts[parts.length - 1]];
+    }
+    IpcHandler {
+        target: "settings"
+        function set(path: string, value: string): string {
+            const [obj, key] = root.resolve(path);
+            if (!obj || !(key in obj)) return "unknown setting: " + path;
+            let v = value;
+            try { v = JSON.parse(value); } catch (e) {}
+            obj[key] = v;
+            return path + " = " + JSON.stringify(obj[key]);
+        }
+        function get(path: string): string {
+            const [obj, key] = root.resolve(path);
+            return obj && key in obj ? JSON.stringify(obj[key]) : "unknown setting: " + path;
+        }
+    }
+
     FileView {
         id: file
         path: Paths.settingsFile

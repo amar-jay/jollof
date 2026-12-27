@@ -12,7 +12,7 @@ Pill {
     readonly property bool muted: audio?.muted ?? false
 
     visible: !!audio
-    onClicked: if (audio) audio.muted = !audio.muted
+    onClicked: m => m.button === Qt.RightButton ? Panels.toggle("controlcenter") : (audio && (audio.muted = !audio.muted))
     onScrolled: d => {
         if (!audio) return;
         audio.volume = Math.max(0, Math.min(1.5, volume + (d > 0 ? 0.05 : -0.05)));

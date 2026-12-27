@@ -5,6 +5,7 @@ import Quickshell
 
 Singleton {
     readonly property string home: Quickshell.env("HOME")
+    readonly property string user: Quickshell.env("USER") || Quickshell.env("LOGNAME") || home.split("/").pop()
     readonly property string config: Quickshell.env("XDG_CONFIG_HOME") || home + "/.config"
     readonly property string state: Quickshell.env("XDG_STATE_HOME") || home + "/.local/state"
     readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"

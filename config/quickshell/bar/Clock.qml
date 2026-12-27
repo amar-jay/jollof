@@ -8,7 +8,7 @@ Pill {
     id: root
     property bool showSeconds: Settings.data.bar.showSeconds
 
-    onClicked: showSeconds = !showSeconds
+    onClicked: Panels.toggle("calendar")
 
     SystemClock {
         id: clock

@@ -1,28 +1,16 @@
-// Notification daemon (org.freedesktop.Notifications) + popup stack under the bar.
+// Popup stack under the bar (right side). The daemon and history live in services/Notifs.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.Notifications
 import qs.common
+import qs.services
 
 Scope {
-    id: root
-
-    NotificationServer {
-        id: server
-        keepOnReload: false
-        bodySupported: true
-        bodyMarkupSupported: true
-        actionsSupported: true
-        imageSupported: true
-        onNotification: n => n.tracked = true
-    }
-
     PanelWindow {
-        visible: server.trackedNotifications.values.length > 0
-        anchors { top: true; right: true }
-        margins { top: Theme.barGap; right: Theme.barGap * 2 }
-        implicitWidth: 380
+        visible: Notifs.popups.length > 0
+        anchors { top: !Theme.barAtBottom; bottom: Theme.barAtBottom; right: true }
+        margins { top: Theme.barGap; bottom: Theme.barGap; right: Theme.barGap * 2 }
+        implicitWidth: 390
         implicitHeight: Math.max(1, stack.implicitHeight)
         exclusionMode: ExclusionMode.Normal
         color: "transparent"
@@ -34,10 +22,11 @@ Scope {
             width: parent.width
             spacing: Theme.spacingS
             move: Transition { Anim { properties: "y" } }
+            add: Transition { EffectAnim { property: "opacity"; from: 0; to: 1 } }
 
             Repeater {
-                model: server.trackedNotifications
-                NotificationCard {}
+                model: Notifs.popups
+                NotificationCard { popup: true }
             }
         }
     }

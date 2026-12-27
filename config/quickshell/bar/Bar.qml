@@ -17,6 +17,9 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "jollof-bar"
 
+    // caffeine: the bar is always mapped, so it carries the idle inhibitor
+    IdleInhibitor { window: bar; enabled: Idle.caffeine }
+
     Rectangle {
         anchors.fill: parent
         radius: height / 2
@@ -52,5 +55,6 @@ PanelWindow {
         Tray {}
         Volume {}
         Battery {}
+        StatusCluster {}
     }
 }

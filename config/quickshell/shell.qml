@@ -1,3 +1,4 @@
+//@ pragma IconTheme Papirus-Dark
 // jollof shell: floating bar, magnifying dock, notifications and a volume OSD.
 // Widgets are adapted from dux-shell (DankMaterialShell) and crawraps/widgets-collection;
 // see THIRD_PARTY.md for attribution and licences.
@@ -6,6 +7,9 @@ import Quickshell
 import qs.bar
 import qs.dock
 import qs.launcher
+import qs.controlcenter
+import qs.calendar
+import qs.services
 import qs.notifications
 import qs.osd
 import qs.wallpaper
@@ -25,5 +29,10 @@ ShellRoot {
     }
     Notifications {}
     Launcher {}
+    ControlCenter {}
+    CalendarPanel {}
+
+    // instantiate background services that have no UI of their own
+    Component.onCompleted: [NightLight.enabled, PowerProfile.available, Brightness.available, Weather.enabled]
     VolumeOsd {}
 }
