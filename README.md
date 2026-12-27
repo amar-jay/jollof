@@ -28,6 +28,7 @@ scripts/build.sh              build Hyprland, Quickshell and the Go tools in Doc
 scripts/run.sh                run the container (headless / nested / shell) with GPU passthrough
 scripts/run-hyprland.sh       in-container session launcher (installed as run-hyprland)
 scripts/install.sh            install configs + jollof CLI on a real machine
+scripts/dev*.sh, Makefile     dev loop: live session, screenshots, tour, clip, checks
 Dockerfile                    Arch image with every build and runtime dependency
 ```
 
@@ -213,6 +214,25 @@ Design notes:
   `jollof-*` namespace.
 * Design is adapted from dux-shell (DankMaterialShell) and crawraps/widgets-collection, both MIT.
   See `config/quickshell/THIRD_PARTY.md`.
+
+## Dev loop (`make`)
+
+`make` lists every target. The session runs in the container with `config/quickshell` and the
+matugen templates mounted live, so shell edits reload as soon as you save.
+
+```
+make build                 once: image + Hyprland + Quickshell + Go tools
+make view                  the desktop as a live window on your Wayland desktop
+make up                    or: a headless session in the background (RES=2560x1440 to change size)
+make shot P=controlcenter  screenshot, optionally with a panel open → out/shots/
+make tour                  every panel + a contact sheet → out/shots/tour/sheet.png
+make clip                  ~12 s animation demo → out/shots/clip.mp4
+make sync                  after editing config/hypr: copy it in and reload Hyprland
+make check                 Hyprland config errors, Quickshell warnings, go vet + tests
+make logs / sh / down      Quickshell log, a shell inside the session, stop it
+```
+
+Results open in your image viewer; `OPEN=0` turns that off.
 
 ## Testing headlessly
 

@@ -8,9 +8,11 @@
 --   jollof/autostart.lua  shell, clipboard history, agents
 --   user.lua              optional personal overrides, loaded last and never overwritten
 
--- JOLLOF_SCALE overrides the automatic (DPI-based) scale, e.g. for the headless test session.
+-- JOLLOF_SCALE / JOLLOF_MODE override the automatic scale and mode, e.g. for the headless
+-- test session (`make up RES=2560x1440`).
 local scale = os.getenv("JOLLOF_SCALE")
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = scale and tonumber(scale) or "auto" })
+hl.monitor({ output = "", mode = os.getenv("JOLLOF_MODE") or "preferred", position = "auto",
+             scale = scale and tonumber(scale) or "auto" })
 
 -- Environment for apps launched from the session
 hl.env("XCURSOR_THEME", "Adwaita")
