@@ -151,7 +151,7 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                         onEntered: dock.current = item.index
                         onExited: if (dock.current === item.index) dock.current = -1
-                        onClicked: item.modelData.execute()
+                        onClicked: Hypr.launch(item.modelData)
                     }
                 }
             }

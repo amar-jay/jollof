@@ -27,4 +27,15 @@ Singleton {
     function exit() { dsp("hl.dsp.exit()", "exit"); }
     function dpms(on) { dsp(`hl.dsp.dpms({ action = "${on ? "on" : "off"}" })`, `dpms ${on ? "on" : "off"}`); }
     function exec(cmd) { Quickshell.execDetached(["sh", "-c", cmd]); }
+
+    // Start a desktop entry. DesktopEntry.execute() ignores Terminal=true, so terminal apps
+    // (btop, nvim, htop, ...) are wrapped in the configured terminal instead.
+    function launch(entry) {
+        if (!entry) return;
+        if (!entry.runInTerminal) { entry.execute(); return; }
+        Quickshell.execDetached({
+            command: [Settings.data.apps.terminal, "-e"].concat(entry.command),
+            workingDirectory: entry.workingDirectory || Paths.home
+        });
+    }
 }

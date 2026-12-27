@@ -187,7 +187,7 @@ Scope {
         switch (r.kind) {
         case "app":
             bump("app:" + r.entry.id);
-            r.entry.execute();
+            Hypr.launch(r.entry);
             break;
         case "calc":
             Quickshell.execDetached(["wl-copy", "--", r.title]);
