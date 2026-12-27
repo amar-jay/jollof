@@ -4,10 +4,11 @@
 # theme pipeline generates are only seeded when missing, so the current colours survive.
 set -euo pipefail
 cd /src/config
-generated=(-name colors.lua -o -name colors.ini -o -name colors.css -o -name jollof.conf -o -path '*/themes/jollof.theme')
-for d in hypr nvim tmux foot btop fastfetch gtk-3.0 gtk-4.0; do
+generated=(-name colors.lua -o -name colors.ini -o -name colors.css -o -name jollof.conf -o -name jollof.yml
+           -o -name jollof-colors -o -path '*/themes/jollof.theme' -o -path '*/flavors/*')
+for d in hypr nvim tmux zsh foot btop fastfetch gtk-3.0 gtk-4.0 yazi zathura mpv imv qt5ct qt6ct lazygit; do
     [[ -d $d ]] || continue
-    find "$d" -type f ! \( "${generated[@]}" \) ! -path 'tmux/plugins/*' ! -name lazy-lock.json \
+    find "$d" -type f ! \( "${generated[@]}" \) ! -path 'tmux/plugins/*' ! -path 'mpv/scripts/*' ! -path 'mpv/fonts/*' ! -name lazy-lock.json \
         -exec cp --parents {} "$HOME/.config/" \;
     find "$d" -type f \( "${generated[@]}" \) -exec cp -n --parents {} "$HOME/.config/" \;
 done
