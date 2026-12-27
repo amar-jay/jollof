@@ -31,8 +31,14 @@ PanelWindow {
     function load(path) {
         if (!path || path === shown) return;
         const back = frontIsA ? imgB : imgA;
-        back.source = Paths.url(path);
+        const url = Paths.url(path);
         shown = path;
+        // Switching back to the image the hidden layer still holds changes nothing, so no
+        // statusChanged fires: swap to it directly instead of waiting for a load.
+        if (back.source.toString() === url && back.status === Image.Ready)
+            frontIsA = (back === imgA);
+        else
+            back.source = url;
     }
     Component.onCompleted: load(Wallpaper.current)
     Connections {
