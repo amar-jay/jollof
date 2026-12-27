@@ -34,5 +34,14 @@ for _, ns in ipairs({ "jollof-bar", "jollof-dock", "jollof-notifications", "joll
                       "jollof-launcher", "jollof-calendar", "jollof-osd", "jollof-powermenu", "jollof-overview" }) do
     hl.layer_rule({ name = "blur-" .. ns, match = { namespace = "^" .. ns .. "$" }, blur = true, ignore_alpha = 0.25 })
 end
+-- Layer animations. Edge-anchored surfaces slide in from their edge; the full-screen
+-- popouts (launcher, overview, panels, power menu) and the OSD already scale/fade their
+-- content in QML, so the compositor must not also slide the whole overlay in.
+hl.layer_rule({ name = "bar-anim",           match = { namespace = "^jollof-bar$" },           animation = "slide" })
+hl.layer_rule({ name = "dock-anim",          match = { namespace = "^jollof-dock$" },          animation = "slide bottom" })
+hl.layer_rule({ name = "notifications-anim", match = { namespace = "^jollof-notifications$" }, animation = "slide right" })
+hl.layer_rule({ name = "popouts-no-anim",
+                match = { namespace = "^jollof-(launcher|overview|powermenu|controlcenter|calendar|panel|osd)$" },
+                no_anim = true })
 hl.layer_rule({ name = "wallpaper-no-anim", match = { namespace = "^jollof-wallpaper$" }, no_anim = true })
 hl.layer_rule({ name = "selection-no-anim", match = { namespace = "^(selection|hyprpicker)$" }, no_anim = true })

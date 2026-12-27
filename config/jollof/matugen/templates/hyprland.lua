@@ -4,6 +4,10 @@ return {
     active_border  = { colors = { "rgba({{colors.primary.default.hex_stripped}}ee)", "rgba({{colors.tertiary.default.hex_stripped}}ee)" }, angle = 45 },
     inactive_border = "rgba({{colors.outline_variant.default.hex_stripped}}aa)",
     shadow         = "rgba({{colors.shadow.default.hex_stripped}}99)",
+    shadow_inactive = "rgba({{colors.shadow.default.hex_stripped}}55)",
+    blur_tint      = "rgba({{colors.primary.default.hex_stripped}}14)",
+    aurora1        = "rgba({{colors.primary.default.hex_stripped}}66)",
+    aurora2        = "rgba({{colors.tertiary.default.hex_stripped}}66)",
     group_active   = "rgba({{colors.secondary.default.hex_stripped}}ee)",
     group_inactive = "rgba({{colors.surface_container_high.default.hex_stripped}}cc)",
 }

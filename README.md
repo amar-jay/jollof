@@ -11,6 +11,7 @@ GTK apps and btop. On first start, jollof generates its own procedural wallpaper
 | **Shell** | floating bar · magnifying dock · launcher / command palette · control centre · notification centre · calendar + weather · workspace overview with live previews · lock screen · power menu · OSDs · Settings app |
 | **Theming** | matugen palettes from the wallpaper (or a fixed accent), 9 scheme styles, light/dark, palette cross-fade, wallpaper parallax |
 | **Tools** | `jollof` Go CLI (system stats, wallpaper generator, theming, screenshots) · screen recorder · clipboard history · emoji picker · calculator · colour picker · night light · keep-awake · idle lock/DPMS/suspend |
+| **Compositor** | rotating gradient borders · soft themed shadows · Dual-Kawase blur (windows, popups, shell layers) with noise and vibrancy · spring window, fullscreen and workspace transitions · per-layer slide animations · inactive dimming · interactive trackpad gestures |
 | **Configs** | Hyprland (Lua, modular, 88 described binds), foot, GTK 3/4, btop, fastfetch, matugen templates |
 
 ## Contents
@@ -72,6 +73,35 @@ All binds have descriptions. **Settings → Keybinds** lists every one, read liv
 | `Super Ctrl arrows` | Resize | `Super F` / `Shift F` | Fullscreen / float |
 
 Media, volume, brightness and the lid switch also work on the lock screen.
+
+### Trackpad gestures
+
+These follow your fingers and snap back if you let go early.
+
+| Gesture | Action | Gesture | Action |
+|---|---|---|---|
+| 3 fingers left / right | Switch workspace (past the last one: a new one) | 3 fingers down | Pull down the scratchpad |
+| 3 fingers up | Workspace overview | 4-finger pinch | Fullscreen / back |
+| `Super` + 3-finger swipe | Drag the window | `Super` + 3-finger pinch | Float / tile |
+
+### Compositor effects
+
+All in `config/hypr/jollof/look.lua` and `rules.lua`; colours come from the wallpaper.
+
+* **Borders:** primary → tertiary gradient on the focused window, slowly rotating (`borderangle`);
+  14 px squircle corners (`rounding_power`).
+* **Shadows:** soft and offset downwards, lighter on unfocused windows.
+* **Blur:** Dual-Kawase behind translucent windows, popups, input methods and every `jollof-*`
+  shell layer, with grain (`noise`) and a saturation boost (`vibrancy`). Shell panels tint it
+  with the theme's surface colour. Other variants (`acrylic`, `frost`, `aurora`, `haze`, …) get
+  themed tint colours too; switch in `user.lua`:
+  `hl.config({ decoration = { blur = { variant = "acrylic" } } })`.
+* **Motion:** windows pop in on a spring and spring to new geometry when moved, resized,
+  maximised or fullscreened; windows behind a fullscreen one fade. Workspaces slide (the
+  scratchpad drops in vertically), and inactive windows dim with a fade.
+* **Layers:** the bar and dock slide in from their edge and notifications from the right. The
+  full-screen popouts (launcher, overview, panels, power menu) and the OSD animate their own
+  content, so Hyprland's layer animation is turned off for them.
 
 ### Launcher prefixes
 
@@ -136,7 +166,7 @@ Everything the binds do is available to scripts through `qs ipc call <target> <f
 wallpaper ──► jollof theme apply IMG -mode dark -scheme tonal-spot
                  └─ matugen (config/jollof/matugen) renders:
                       ~/.local/state/jollof/colors.json   → shell (cross-fades live)
-                      ~/.config/hypr/jollof/colors.lua    → borders/shadows (Hyprland reloads)
+                      ~/.config/hypr/jollof/colors.lua    → gradient borders, shadows, blur tints (Hyprland reloads)
                       ~/.config/foot/colors.ini           → terminal, ANSI colours harmonised to the wallpaper
                       ~/.config/gtk-{3,4}.0/colors.css    → libadwaita / adw-gtk3 named colours
                       ~/.config/btop/themes/jollof.theme
