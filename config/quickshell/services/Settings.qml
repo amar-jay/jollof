@@ -60,6 +60,7 @@ Singleton {
             property bool dynamicColors: true         // colours from the wallpaper
             property string accentColor: "#8f6cd6"    // used when dynamicColors is false
             property real cornerScale: 1.0
+            property string blurStyle: "kawase"       // off | kawase | frost | acrylic | prism | aurora | haze
             property bool animations: true
 
             property JsonObject bar: JsonObject {

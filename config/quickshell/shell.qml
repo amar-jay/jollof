@@ -39,7 +39,7 @@ ShellRoot {
     PowerMenu {}
 
     // instantiate background services that have no UI of their own
-    Component.onCompleted: [NightLight.enabled, PowerProfile.available, Brightness.available, Weather.enabled, Recorder.recording]
+    Component.onCompleted: [NightLight.enabled, PowerProfile.available, Brightness.available, Weather.enabled, Recorder.recording, Compositor.blurStyle]
     Osd {}
     Overview {}
     SettingsApp {}

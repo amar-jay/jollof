@@ -43,7 +43,7 @@ hl.config({
         -- translucent surface sits on top: the shell panels use the theme surface colour.
         blur = {
             enabled = true,
-            variant = "kawase",     -- try "acrylic", "frost", "aurora", "haze" in user.lua
+            variant = "kawase",     -- Settings → Appearance → Blur style overrides this (see below)
             size = 8,
             passes = 3,
             noise = 0.02,           -- grain, hides banding
@@ -73,6 +73,16 @@ hl.config({
     },
     animations = { enabled = true },
 })
+
+-- Choices made in the shell's Settings app (blur style), saved so they survive reloads.
+-- user.lua is loaded after this file, so it still has the last word.
+do
+    local state = (os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "") .. "/.local/state"))
+    local okShell, shell = pcall(dofile, state .. "/jollof/hypr-settings.lua")
+    if okShell and type(shell) == "table" and type(shell.blur) == "table" then
+        hl.config({ decoration = { blur = shell.blur } })
+    end
+end
 
 -- Motion: M3-style emphasized curves plus springs for windows.
 hl.curve("emphasized",    { type = "bezier", points = { {0.05, 0.7}, {0.1, 1} } })

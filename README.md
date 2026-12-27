@@ -100,9 +100,10 @@ All in `config/hypr/jollof/look.lua` and `rules.lua`; colours come from the wall
 * **Shadows:** soft and offset downwards, lighter on unfocused windows.
 * **Blur:** Dual-Kawase behind translucent windows, popups, input methods and every `jollof-*`
   shell layer, with grain (`noise`) and a saturation boost (`vibrancy`). Shell panels tint it
-  with the theme's surface colour. Other variants (`acrylic`, `frost`, `aurora`, `haze`, …) get
-  themed tint colours too; switch in `user.lua`:
-  `hl.config({ decoration = { blur = { variant = "acrylic" } } })`.
+  with the theme's surface colour. **Settings → Appearance → Blur style** switches live between
+  Off, Standard, Frost, Acrylic, Prism, Aurora and Haze (with previews); the choice is saved to
+  `~/.local/state/jollof/hypr-settings.lua`, which `look.lua` reads, so it survives reloads.
+  Acrylic and Aurora use themed tint colours. `user.lua` still overrides everything.
 * **Motion:** windows pop in on a spring and spring to new geometry when moved, resized,
   maximised or fullscreened; windows behind a fullscreen one fade. Workspaces slide (the
   scratchpad drops in vertically), and inactive windows dim with a fade.
@@ -169,7 +170,7 @@ devices (pairing, battery) and sound routing with a **per-app volume mixer**.
 ### Settings
 
 `Super ,` opens a real window for everything in `~/.config/jollof/settings.json`:
-- **Appearance:** wallpaper gallery, generate a new set, mode, scheme style, accent, roundness, animations
+- **Appearance:** wallpaper gallery, generate a new set, mode, scheme style, accent, roundness, animations, blur style
 - **Bar** and **Dock:** including pinned apps and auto-hide
 - **Notifications**
 - **Power & idle:** lock, screen-off and suspend timeouts

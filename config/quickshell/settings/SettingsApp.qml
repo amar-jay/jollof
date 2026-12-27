@@ -106,11 +106,23 @@ Scope {
 
                 // ---------------- content
                 Flickable {
+                    id: scroller
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     contentHeight: page.implicitHeight + 64
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
+                    // keyboard scrolling: arrows, Page Up/Down, Home/End
+                    focus: true
+                    function scrollTo(y) { contentY = Math.max(0, Math.min(y, contentHeight - height)); }
+                    Keys.onPressed: e => {
+                        const step = { [Qt.Key_Down]: 60, [Qt.Key_Up]: -60, [Qt.Key_PageDown]: height * 0.9, [Qt.Key_PageUp]: -height * 0.9 }[e.key];
+                        if (step !== undefined) { scrollTo(contentY + step); e.accepted = true; }
+                        else if (e.key === Qt.Key_Home) { scrollTo(0); e.accepted = true; }
+                        else if (e.key === Qt.Key_End) { scrollTo(contentHeight); e.accepted = true; }
+                    }
+                    Behavior on contentY { enabled: !scroller.moving; Anim {} }
+                    Connections { target: app; function onSectionChanged() { scroller.contentY = 0; } }
 
                     ColumnLayout {
                         id: page
@@ -259,6 +271,70 @@ Scope {
                 Number { text: Math.round(app.cfg.cornerScale * 100) + "%" } }
             SettingRow { title: "Animations"
                 Switch { checked: app.cfg.animations; onToggled: c => app.cfg.animations = c } }
+
+            Heading { text: "Blur style" }
+            Label {
+                Layout.fillWidth: true
+                text: "The glass behind the bar, panels, popups and translucent windows. Applies instantly."
+                color: Theme.surfaceVariantText
+                wrapMode: Text.Wrap
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: Math.max(2, Math.floor(width / 190))
+                columnSpacing: Theme.spacingS
+                rowSpacing: Theme.spacingS
+                Repeater {
+                    model: Compositor.styles
+                    ClippingRectangle {
+                        id: blurCard
+                        required property var modelData
+                        readonly property bool on: app.cfg.blurStyle === modelData.id
+                        Layout.fillWidth: true
+                        implicitHeight: width * 9 / 16 + 52
+                        radius: on ? Theme.radiusXL : Theme.radiusM
+                        color: on ? Theme.secondaryContainer : Theme.surfaceContainerLow
+                        border.width: on ? 3 : 0
+                        border.color: Theme.primary
+                        Behavior on radius { Anim {} }
+                        Behavior on color { ColorAnim {} }
+                        Image {
+                            id: blurPreview
+                            anchors { left: parent.left; right: parent.right; top: parent.top }
+                            height: width * 9 / 16
+                            source: Qt.resolvedUrl("blur/" + blurCard.modelData.id + ".jpg")
+                            sourceSize.width: 400
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                        Column {
+                            anchors { left: parent.left; right: parent.right; top: blurPreview.bottom; margins: Theme.spacingS }
+                            spacing: 0
+                            Label {
+                                width: parent.width
+                                text: blurCard.modelData.label
+                                font.weight: Font.DemiBold
+                                color: blurCard.on ? Theme.secondaryContainerText : Theme.surfaceText
+                            }
+                            Label {
+                                width: parent.width
+                                text: blurCard.modelData.note
+                                font.pixelSize: Theme.fontSizeSmall
+                                color: blurCard.on ? Theme.secondaryContainerText : Theme.surfaceVariantText
+                                elide: Text.ElideRight
+                            }
+                        }
+                        Rectangle {
+                            visible: blurCard.on
+                            anchors { right: parent.right; top: parent.top; margins: Theme.spacingS }
+                            implicitWidth: 28; implicitHeight: 28; radius: 14
+                            color: Theme.primary
+                            Icon { anchors.centerIn: parent; name: "check"; color: Theme.primaryText; size: 18 }
+                        }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.cfg.blurStyle = blurCard.modelData.id }
+                    }
+                }
+            }
         }
     }
 
