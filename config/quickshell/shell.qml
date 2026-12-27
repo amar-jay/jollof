@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import qs.bar
 import qs.dock
+import qs.launcher
 import qs.notifications
 import qs.osd
 import qs.wallpaper
@@ -23,5 +24,6 @@ ShellRoot {
         Dock {}
     }
     Notifications {}
+    Launcher {}
     VolumeOsd {}
 }

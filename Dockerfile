@@ -37,7 +37,7 @@ RUN pacman -S --noconfirm --needed go && pacman -Scc --noconfirm
 RUN pacman -S --noconfirm --needed \
         foot seatd xorg-xwayland wayland-utils labwc vulkan-swrast ttf-dejavu \
         grim adwaita-cursors \
-        inter-font ttf-material-symbols-variable adwaita-icon-theme \
+        inter-font ttf-material-symbols-variable adwaita-icon-theme noto-fonts-emoji \
         dbus pipewire wireplumber pipewire-pulse libpulse libnotify mpv mpv-mpris \
     && { setcap -r "$(readlink -f /usr/bin/labwc)" 2>/dev/null || true; } \
     && pacman -Scc --noconfirm

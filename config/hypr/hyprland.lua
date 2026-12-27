@@ -27,10 +27,15 @@ hl.bind(mod .. " + Return",      hl.dsp.exec_cmd("foot"))
 hl.bind(mod .. " + Q",           hl.dsp.window.close())
 hl.bind(mod .. " + SHIFT + E",   hl.dsp.exit())
 hl.bind(mod .. " + SHIFT + R",   hl.dsp.exec_cmd("pkill -x quickshell; quickshell"))  -- reload bar
+hl.bind(mod .. " + space",       hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+hl.bind(mod .. " + V",           hl.dsp.exec_cmd("qs ipc call launcher open ';'"))
+hl.bind(mod .. " + period",      hl.dsp.exec_cmd("qs ipc call launcher open ':'"))
 hl.bind(mod .. " + 1",           hl.dsp.focus({ workspace = 1 }))
 hl.bind(mod .. " + 2",           hl.dsp.focus({ workspace = 2 }))
 
 hl.on("hyprland.start", function()
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")    -- clipboard history
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("quickshell")   -- reads ~/.config/quickshell/shell.qml
     hl.exec_cmd("foot")
 end)

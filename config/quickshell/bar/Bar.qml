@@ -28,6 +28,12 @@ PanelWindow {
     RowLayout {
         anchors { left: parent.left; leftMargin: Theme.spacingXS; verticalCenter: parent.verticalCenter }
         spacing: Theme.spacingXS
+        Pill {
+            padding: Theme.spacingS + 2
+            color: Theme.primaryContainer
+            onClicked: Panels.toggle("launcher")
+            Icon { name: "apps"; color: Theme.primaryContainerText; filled: true }
+        }
         Workspaces { minimumShown: Settings.data.bar.workspaces }
         FocusedApp {}
     }
