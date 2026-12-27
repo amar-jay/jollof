@@ -9,6 +9,8 @@ import qs.dock
 import qs.launcher
 import qs.controlcenter
 import qs.calendar
+import qs.lock
+import qs.powermenu
 import qs.services
 import qs.notifications
 import qs.osd
@@ -31,6 +33,8 @@ ShellRoot {
     Launcher {}
     ControlCenter {}
     CalendarPanel {}
+    Lock {}
+    PowerMenu {}
 
     // instantiate background services that have no UI of their own
     Component.onCompleted: [NightLight.enabled, PowerProfile.available, Brightness.available, Weather.enabled]

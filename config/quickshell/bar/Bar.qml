@@ -56,5 +56,10 @@ PanelWindow {
         Volume {}
         Battery {}
         StatusCluster {}
+        Pill {
+            padding: Theme.spacingS + 2
+            onClicked: Session.powerMenuRequested()
+            Icon { name: "power_settings_new"; color: Theme.error }
+        }
     }
 }
