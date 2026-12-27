@@ -14,7 +14,7 @@ Rectangle {
     function workspace(id) {
         return normal.find(w => w.id === id) ?? null;
     }
-    function focus(id) {
+    function goTo(id) {   // not "focus": that name is Item's focus property
         const ws = workspace(id);
         if (ws)
             ws.activate();
@@ -78,7 +78,7 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.focus(slot.wsId)
+                    onClicked: root.goTo(slot.wsId)
                 }
             }
         }
@@ -90,7 +90,7 @@ Rectangle {
             const cur = Hyprland.focusedWorkspace?.id ?? 1;
             const next = e.angleDelta.y < 0 ? cur + 1 : cur - 1;
             if (next >= 1 && next <= root.count)
-                root.focus(next);
+                root.goTo(next);
         }
     }
 }
