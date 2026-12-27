@@ -234,6 +234,10 @@ make logs / sh / down      Quickshell log, a shell inside the session, stop it
 
 Results open in your image viewer; `OPEN=0` turns that off.
 
+`make view` finds a live Wayland socket even when `$WAYLAND_DISPLAY` is stale. If your desktop
+renders on NVIDIA's proprietary driver, it borrows the host driver through the NVIDIA container
+toolkit (`nvidia-ctk`), because nested Hyprland always uses the parent's GPU.
+
 ## Testing headlessly
 
 `scripts/run.sh headless` starts a session D-Bus, PipeWire with a virtual sink, and an invisible

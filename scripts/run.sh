@@ -21,7 +21,9 @@ if [[ -d /dev/dri ]]; then
     args+=(--device /dev/dri)
     for g in $(stat -c %g /dev/dri/renderD* 2>/dev/null | sort -u); do args+=(--group-add "$g"); done
 fi
-[[ "${GPU:-}" == nvidia ]] && args+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all)
+# NVIDIA's GBM backend is injected at a Debian-style path the Arch image doesn't search.
+[[ "${GPU:-}" == nvidia ]] && args+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all
+                                    -e GBM_BACKENDS_PATH=/usr/lib/x86_64-linux-gnu/gbm:/usr/lib/gbm)
 
 cmd=(bash)
 case "${1:-}" in
@@ -29,7 +31,8 @@ case "${1:-}" in
   nested)
     [[ -n "${WAYLAND_DISPLAY:-}" ]] || { echo "nested needs a host Wayland session (WAYLAND_DISPLAY unset)"; exit 1; }
     host_sock="${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}"
-    args+=(-v "$host_sock":/tmp/xdg-runtime/wayland-host -e WAYLAND_DISPLAY=wayland-host)
+    # outside XDG_RUNTIME_DIR, or Docker creates that dir root-owned; absolute paths are valid
+    args+=(-v "$host_sock":/tmp/wayland-host -e WAYLAND_DISPLAY=/tmp/wayland-host)
     cmd=(run-hyprland nested) ;;
   --) shift; cmd=("$@") ;;
   "") ;;

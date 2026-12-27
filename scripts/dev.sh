@@ -26,10 +26,25 @@ show()    {   # print a result path and open it in the host's viewer
     return 0
 }
 
+# The host's Wayland socket. WAYLAND_DISPLAY can be stale (e.g. a terminal or tmux started
+# inside a compositor that has since exited), so take the first socket that accepts a connection.
+live_wayland() {
+    local c
+    for c in "${WAYLAND_DISPLAY:-}" wayland-0 wayland-1 wayland-2 wayland-3; do
+        [[ -n "$c" ]] || continue
+        [[ "$c" == /* ]] || c="$XDG_RUNTIME_DIR/$c"
+        [[ -S "$c" ]] || continue
+        if ! command -v python3 >/dev/null || python3 -c 'import socket,sys; socket.socket(socket.AF_UNIX).connect(sys.argv[1])' "$c" 2>/dev/null; then
+            echo "$c"; return
+        fi
+    done
+    return 1
+}
+
 wait_ready() {
     for _ in $(seq 90); do
         if ! running; then echo "session exited:"; docker logs --tail 30 "$NAME"; exit 1; fi
-        sx 'hyprctl layers 2>/dev/null | grep -q jollof-bar' 2>/dev/null && { sleep 1.5; return; }
+        sx 'hyprctl layers 2>/dev/null | grep -q jollof-bar' >/dev/null 2>&1 && { sleep 1.5; return; }
         sleep 1
     done
     echo "timed out waiting for the shell; see 'make logs'"; exit 1
@@ -54,17 +69,28 @@ up() {
         -v "$SHOTS:/shots")
     if [[ -d /dev/dri ]]; then
         args+=(--device /dev/dri)
-        for g in $(stat -c %g /dev/dri/renderD* 2>/dev/null | sort -u); do args+=(--group-add "$g"); done
+        for g in $(stat -c %g /dev/dri/renderD* /dev/dri/card* 2>/dev/null | sort -u); do args+=(--group-add "$g"); done
     fi
     case "$mode" in
         headless) args+=(-e JOLLOF_MODE="$RES") ;;
         nested)
-            [[ -n "${WAYLAND_DISPLAY:-}" ]] || { echo "nested needs a Wayland desktop (WAYLAND_DISPLAY unset)"; exit 1; }
-            args+=(-v "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/tmp/xdg-runtime/wayland-host" -e WAYLAND_DISPLAY=wayland-host) ;;
+            local sock
+            sock=$(live_wayland) || { echo "nested needs a running Wayland desktop (no live socket in $XDG_RUNTIME_DIR)"; exit 1; }
+            [[ "$sock" == "$XDG_RUNTIME_DIR/${WAYLAND_DISPLAY:-}" ]] || echo "note: \$WAYLAND_DISPLAY (${WAYLAND_DISPLAY:-unset}) isn't live; using $sock"
+            # mounted outside XDG_RUNTIME_DIR: a bind mount inside it would make Docker create the
+            # dir as root, and the session can't own it. WAYLAND_DISPLAY may be an absolute path.
+            args+=(-v "$sock:/tmp/wayland-host" -e WAYLAND_DISPLAY=/tmp/wayland-host -e JOLLOF_SCALE="${SCALE:-1}")
+            # Nested Hyprland renders on whatever GPU the host desktop uses. If that's NVIDIA's
+            # proprietary driver, the container's Mesa can't drive it: borrow the host driver
+            # through the NVIDIA container toolkit (its GBM backend lives in a Debian-style path).
+            if docker info --format '{{json .Runtimes}}' 2>/dev/null | grep -q '"nvidia"'; then
+                args+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all
+                       -e GBM_BACKENDS_PATH=/usr/lib/x86_64-linux-gnu/gbm:/usr/lib/gbm)
+            fi ;;
         *) echo "unknown mode $mode"; exit 2 ;;
     esac
     docker run "${args[@]}" "$IMAGE" bash -c \
-        "cd /src/config/hypr && find . -type f ! -name colors.lua -exec cp --parents {} ~/.config/hypr/ \\; ; exec run-hyprland $mode" >/dev/null
+        "cd /src/config/hypr && find . -type f ! -name colors.lua -exec cp --parents {} ~/.config/hypr/ \\; ; exec /src/scripts/run-hyprland.sh $mode" >/dev/null
     echo "starting $mode session ($NAME)…"
     wait_ready
     echo "ready. Edit config/quickshell and it reloads live; 'make sync' after editing config/hypr."

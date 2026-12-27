@@ -55,7 +55,7 @@ if [[ "$MODE" == auto ]]; then
 fi
 
 case "$MODE" in
-  nested) ;;
+  nested) start_audio || true ;;   # a virtual sink; the host's audio isn't shared
   headless)
     [[ -n "$RENDER_NODE" ]] || { echo "headless mode needs a GPU render node: run with --device /dev/dri"; exit 1; }
     unset DISPLAY
