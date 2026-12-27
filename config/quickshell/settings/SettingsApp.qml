@@ -28,6 +28,56 @@ Scope {
     ]
     readonly property var cfg: Settings.data
 
+    // ---- bar layout (Settings -> Bar -> Widgets); ids match bar/Bar.qml's `widgets`
+    readonly property var barWidgets: [
+        { id: "launcher", label: "App launcher button", icon: "apps" },
+        { id: "workspaces", label: "Workspaces", icon: "grid_view" },
+        { id: "focusedApp", label: "Focused window", icon: "select_window" },
+        { id: "clock", label: "Clock (opens the calendar)", icon: "schedule" },
+        { id: "media", label: "Media, while something plays", icon: "music_note" },
+        { id: "recording", label: "Recording, while recording", icon: "radio_button_checked" },
+        { id: "sysstats", label: "System stats", icon: "monitoring" },
+        { id: "tray", label: "System tray", icon: "widgets" },
+        { id: "volume", label: "Volume", icon: "volume_up" },
+        { id: "battery", label: "Battery, on laptops", icon: "battery_full" },
+        { id: "status", label: "Network and Bluetooth", icon: "wifi" },
+        { id: "power", label: "Power button", icon: "power_settings_new" }
+    ]
+    readonly property var barDefault: ({ left: ["launcher", "workspaces", "focusedApp"], center: ["clock", "media", "recording"],
+                                         right: ["sysstats", "tray", "volume", "battery", "status", "power"] })
+    function barSide(id) {
+        for (const s of ["left", "center", "right"]) if ((cfg.bar[s] ?? []).includes(id)) return s;
+        return "off";
+    }
+    function setBarSide(id, side) {
+        for (const s of ["left", "center", "right"]) {
+            const l = cfg.bar[s] ?? [];
+            if (l.includes(id) && s !== side) cfg.bar[s] = l.filter(x => x !== id);
+        }
+        if (side !== "off" && !(cfg.bar[side] ?? []).includes(id)) cfg.bar[side] = (cfg.bar[side] ?? []).concat([id]);
+    }
+    function moveBarWidget(id, dir) {
+        const s = barSide(id);
+        if (s === "off") return;
+        const l = cfg.bar[s].slice(), i = l.indexOf(id), j = i + dir;
+        if (j < 0 || j >= l.length) return;
+        [l[i], l[j]] = [l[j], l[i]];
+        cfg.bar[s] = l;
+    }
+    function barIcon(id) { return barWidgets.find(w => w.id === id)?.icon ?? "help"; }
+
+    // ---- dock pins
+    function movePin(index, dir) {
+        const p = cfg.dock.pinned.slice(), j = index + dir;
+        if (j < 0 || j >= p.length) return;
+        [p[index], p[j]] = [p[j], p[index]];
+        cfg.dock.pinned = p;
+    }
+    function togglePin(id) {
+        const p = cfg.dock.pinned ?? [];
+        cfg.dock.pinned = p.includes(id) ? p.filter(x => x !== id) : p.concat([id]);
+    }
+
     IpcHandler {
         target: "settingsapp"
         function toggle(): void { app.open = !app.open; }
@@ -367,8 +417,6 @@ Scope {
                 Segmented { current: app.cfg.bar.position; options: [{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }]; onSelected: v => app.cfg.bar.position = v } }
             SettingRow { title: "Background"; description: "A full-width glass strip behind the widgets. Off: each widget floats as its own pill"
                 Switch { checked: app.cfg.bar.background; onToggled: c => app.cfg.bar.background = c } }
-            SettingRow { title: "System stats"; description: "CPU, memory and temperature (click opens btop)"
-                Switch { checked: app.cfg.bar.showSysStats; onToggled: c => app.cfg.bar.showSysStats = c } }
             SettingRow { title: "24-hour clock"
                 Switch { checked: app.cfg.bar.use24h; onToggled: c => app.cfg.bar.use24h = c } }
             SettingRow { title: "Show seconds"
@@ -376,18 +424,98 @@ Scope {
             SettingRow { title: "Workspace indicators"; description: "Minimum number shown (more appear as you use them)"
                 Slider { implicitWidth: 220; value: app.cfg.bar.workspaces - 1; to: 9; onMoved: v => app.cfg.bar.workspaces = Math.round(v) + 1 }
                 Number { text: app.cfg.bar.workspaces } }
+
+            Heading { text: "Widgets" }
+            Label {
+                Layout.fillWidth: true
+                text: "Choose where each widget sits, or turn it off. The arrows reorder it within its side; some widgets only appear when they have something to show."
+                color: Theme.surfaceVariantText
+                wrapMode: Text.Wrap
+            }
+            // live preview of the layout
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 44
+                radius: 22
+                color: Theme.tile(Theme.surfaceContainerLow)
+                border.color: Theme.outlineVariant
+                border.width: 1
+                component PreviewRow: Row {
+                    property var ids: []
+                    spacing: 6
+                    Repeater {
+                        model: parent.ids
+                        Rectangle {
+                            required property string modelData
+                            width: 32; height: 28; radius: 14
+                            color: Theme.tile(Theme.surfaceContainerHigh)
+                            Icon { anchors.centerIn: parent; name: app.barIcon(parent.modelData); size: 16; color: Theme.surfaceText }
+                        }
+                    }
+                }
+                PreviewRow { ids: app.cfg.bar.left ?? []; anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter } }
+                PreviewRow { ids: app.cfg.bar.center ?? []; anchors.centerIn: parent }
+                PreviewRow { ids: app.cfg.bar.right ?? []; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } }
+            }
+            Repeater {
+                model: app.barWidgets
+                SettingRow {
+                    id: wrow
+                    required property var modelData
+                    readonly property string side: app.barSide(modelData.id)
+                    icon: modelData.icon
+                    title: modelData.label
+                    Segmented {
+                        current: wrow.side
+                        options: [{ value: "left", label: "Left" }, { value: "center", label: "Centre" }, { value: "right", label: "Right" }, { value: "off", label: "Off" }]
+                        onSelected: v => app.setBarSide(wrow.modelData.id, v)
+                    }
+                    IconButton { icon: "arrow_back"; size: 32; opacity: wrow.side === "off" ? 0.3 : 1; enabled: wrow.side !== "off"; onClicked: app.moveBarWidget(wrow.modelData.id, -1) }
+                    IconButton { icon: "arrow_forward"; size: 32; opacity: wrow.side === "off" ? 0.3 : 1; enabled: wrow.side !== "off"; onClicked: app.moveBarWidget(wrow.modelData.id, 1) }
+                }
+            }
+            SettingRow { title: "Reset layout"; description: "Put every widget back where it started"
+                Pill { color: Theme.secondaryContainer
+                    onClicked: { app.cfg.bar.left = app.barDefault.left; app.cfg.bar.center = app.barDefault.center; app.cfg.bar.right = app.barDefault.right; }
+                    Label { text: "Reset"; color: Theme.secondaryContainerText; font.weight: Font.DemiBold } } }
         }
     }
 
     Component {
         id: dockPage
         ColumnLayout {
+            id: dockCol
             spacing: Theme.spacingS
+            property string query: ""
+            readonly property var allApps: DesktopEntries.applications.values
+                .filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
+            readonly property var matches: {
+                const q = query.trim().toLowerCase();
+                const list = q === "" ? allApps
+                    : allApps.filter(e => [e.name, e.id, e.genericName ?? "", (e.keywords ?? []).join(" ")].join(" ").toLowerCase().includes(q));
+                return list.slice(0, 24);
+            }
+
             SettingRow { title: "Show dock"
                 Switch { checked: app.cfg.dock.enabled; onToggled: c => app.cfg.dock.enabled = c } }
             SettingRow { title: "Auto-hide"; description: "Slides away until the pointer reaches the bottom edge"
                 Switch { checked: app.cfg.dock.autoHide; onToggled: c => app.cfg.dock.autoHide = c } }
+            SettingRow { title: "Show open apps"; description: "Apps that are open but not pinned appear after a divider"
+                Switch { checked: app.cfg.dock.showRunning; onToggled: c => app.cfg.dock.showRunning = c } }
+            SettingRow { title: "Icon size"
+                Slider { implicitWidth: 220; to: 32; value: app.cfg.dock.iconSize - 32; onMoved: v => app.cfg.dock.iconSize = Math.round(v) + 32 }
+                Number { text: app.cfg.dock.iconSize + " px" } }
+            SettingRow { title: "Magnification"; description: "How much icons grow under the pointer"
+                Slider { implicitWidth: 220; to: 0.8; value: app.cfg.dock.magnification; onMoved: v => app.cfg.dock.magnification = Math.round(v * 20) / 20 }
+                Number { text: app.cfg.dock.magnification <= 0 ? "Off" : Math.round(app.cfg.dock.magnification * 100) + "%" } }
+
             Heading { text: "Pinned apps" }
+            Label {
+                Layout.fillWidth: true
+                text: "In the dock: click to open or switch to an app (again cycles its windows), middle-click for a new window, right-click to pin or unpin."
+                color: Theme.surfaceVariantText
+                wrapMode: Text.Wrap
+            }
             Repeater {
                 model: app.cfg.dock.pinned
                 SettingRow {
@@ -398,17 +526,54 @@ Scope {
                     title: entry?.name ?? modelData
                     description: entry ? modelData : modelData + " (not installed)"
                     IconImage { implicitSize: 28; source: pinRow.entry?.icon ? Quickshell.iconPath(pinRow.entry.icon, true) : "" }
-                    IconButton { icon: "arrow_upward"; size: 32; onClicked: { const p = app.cfg.dock.pinned.slice(); if (index > 0) { [p[index - 1], p[index]] = [p[index], p[index - 1]]; app.cfg.dock.pinned = p; } } }
-                    IconButton { icon: "delete"; size: 32; onClicked: app.cfg.dock.pinned = app.cfg.dock.pinned.filter((_, i) => i !== index) }
+                    IconButton { icon: "arrow_upward"; size: 32; opacity: pinRow.index > 0 ? 1 : 0.3; onClicked: app.movePin(pinRow.index, -1) }
+                    IconButton { icon: "arrow_downward"; size: 32; opacity: pinRow.index < app.cfg.dock.pinned.length - 1 ? 1 : 0.3; onClicked: app.movePin(pinRow.index, 1) }
+                    IconButton { icon: "delete"; size: 32; onClicked: app.togglePin(pinRow.modelData) }
                 }
             }
-            SettingRow {
-                title: "Add an app"
-                description: "Desktop entry id or name, e.g. org.gnome.Nautilus or firefox"
-                TextField {
-                    placeholder: "app id"
-                    onCommitted: t => { if (t.trim()) app.cfg.dock.pinned = app.cfg.dock.pinned.concat([t.trim()]); text = ""; }
+
+            Heading { text: "Add apps" }
+            TextField {
+                Layout.fillWidth: true
+                placeholder: "Search installed apps"
+                onEdited: t => dockCol.query = t
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: Math.max(2, Math.floor(width / 200))
+                columnSpacing: Theme.spacingS
+                rowSpacing: Theme.spacingS
+                Repeater {
+                    model: dockCol.matches
+                    Rectangle {
+                        id: appCard
+                        required property var modelData
+                        readonly property bool pinned: (app.cfg.dock.pinned ?? []).includes(modelData.id)
+                        Layout.fillWidth: true
+                        implicitHeight: 52
+                        radius: Theme.radiusL
+                        color: pinned ? Theme.secondaryContainer : cardMouse.containsMouse ? Theme.tile(Theme.surfaceContainerHigh) : Theme.tile(Theme.surfaceContainerLow)
+                        Behavior on color { ColorAnim {} }
+                        RowLayout {
+                            anchors { fill: parent; leftMargin: Theme.spacingM; rightMargin: Theme.spacingM }
+                            spacing: Theme.spacingS
+                            IconImage { implicitSize: 28; source: Quickshell.iconPath(appCard.modelData.icon || "application-x-executable", "application-x-executable") }
+                            Label {
+                                Layout.fillWidth: true
+                                text: appCard.modelData.name
+                                elide: Text.ElideRight
+                                color: appCard.pinned ? Theme.secondaryContainerText : Theme.surfaceText
+                            }
+                            Icon { name: appCard.pinned ? "check" : "add"; size: 18; color: appCard.pinned ? Theme.secondaryContainerText : Theme.surfaceVariantText }
+                        }
+                        MouseArea { id: cardMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.togglePin(appCard.modelData.id) }
+                    }
                 }
+            }
+            Label {
+                visible: dockCol.matches.length === 0
+                text: "No installed app matches \u201c" + dockCol.query + "\u201d"
+                color: Theme.surfaceVariantText
             }
         }
     }

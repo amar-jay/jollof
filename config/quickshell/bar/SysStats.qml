@@ -7,7 +7,7 @@ import qs.services
 
 Pill {
     id: root
-    visible: Settings.data.bar.showSysStats && SysInfo.available
+    visible: SysInfo.available   // placement/visibility: Settings -> Bar -> Widgets
     spacing: Theme.spacingM
     onClicked: Quickshell.execDetached([Settings.data.apps.terminal, "-e", "btop"])
 

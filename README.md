@@ -188,7 +188,13 @@ devices (pairing, battery) and sound routing with a **per-app volume mixer**.
 
 `Super ,` opens a real window for everything in `~/.config/jollof/settings.json`:
 - **Appearance:** wallpaper gallery, generate a new set, mode, scheme style, accent, roundness, animations, blur style, blur strength, panel transparency
-- **Bar** and **Dock:** position, an optional full-width background strip (off: widgets float as glass pills), pinned apps, auto-hide
+- **Bar:** position, an optional full-width background strip (off: widgets float as glass pills),
+  clock format, and **Widgets**: put each widget on the left, centre or right (or turn it off),
+  reorder it, with a live preview
+- **Dock:** auto-hide, show open apps that aren't pinned (after a divider), icon size,
+  magnification, and pinned apps: reorder them, or search installed apps to pin. In the dock,
+  click opens an app or switches to it (again cycles its windows), middle-click opens a new
+  window, right-click pins or unpins
 - **Notifications**
 - **Power & idle:** lock, screen-off and suspend timeouts
 - **Night light**
@@ -201,6 +207,7 @@ The file can also be edited by hand, since changes are picked up live, or over I
 
 ```sh
 qs ipc call settings set bar.position bottom
+qs ipc call settings set bar.left launcher,workspaces,clock     # lists: comma-separated
 qs ipc call settings get weather.city
 ```
 

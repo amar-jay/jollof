@@ -7,6 +7,7 @@ Rectangle {
     property string text
     property string placeholder: ""
     signal committed(string text)
+    signal edited(string text)        // every keystroke (live search)
     implicitWidth: 280
     implicitHeight: 40
     radius: 20
@@ -26,6 +27,7 @@ Rectangle {
         font.pixelSize: Theme.fontSizeMedium
         clip: true
         onEditingFinished: if (text !== root.text) root.committed(text)
+        onTextChanged: root.edited(text)
         Text {
             anchors.fill: parent
             verticalAlignment: Text.AlignVCenter

@@ -11,7 +11,8 @@ Singleton {
     property bool ready: false
 
     // qs ipc call settings set bar.position bottom | get weather.city
-    // Values are parsed as JSON when possible (true, 5, ["a"]), otherwise kept as strings.
+    // Values are parsed as JSON when possible (true, 5), otherwise kept as strings. List settings
+    // also take comma-separated values (qs splits bracketed arguments): set bar.left launcher,clock
     function resolve(path) {
         const parts = path.split(".");
         let obj = adapter;
@@ -25,6 +26,8 @@ Singleton {
             if (!obj || !(key in obj)) return "unknown setting: " + path;
             let v = value;
             try { v = JSON.parse(value); } catch (e) {}
+            if (Array.isArray(obj[key]) && !Array.isArray(v))
+                v = String(value).split(",").map(x => x.trim()).filter(x => x !== "");
             obj[key] = v;
             return path + " = " + JSON.stringify(obj[key]);
         }
@@ -68,7 +71,10 @@ Singleton {
             property JsonObject bar: JsonObject {
                 property string position: "top"       // top | bottom
                 property bool background: false       // full-width strip behind the widgets
-                property bool showSysStats: true
+                // widget ids per side, in order; ids not listed are hidden (see bar/Bar.qml)
+                property var left: ["launcher", "workspaces", "focusedApp"]
+                property var center: ["clock", "media", "recording"]
+                property var right: ["sysstats", "tray", "volume", "battery", "status", "power"]
                 property bool showSeconds: false
                 property bool use24h: true
                 property int workspaces: 5            // minimum workspace dots
@@ -76,6 +82,9 @@ Singleton {
             property JsonObject dock: JsonObject {
                 property bool enabled: true
                 property bool autoHide: false
+                property bool showRunning: true       // open apps that aren't pinned, after a divider
+                property int iconSize: 44             // px
+                property real magnification: 0.45     // extra size of the hovered icon (0 = off)
                 property var pinned: ["foot", "org.gnome.Nautilus", "firefox", "code", "org.neovim.nvim", "btop", "org.gnome.Settings"]
             }
             property JsonObject desktop: JsonObject {
