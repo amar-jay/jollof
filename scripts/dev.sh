@@ -2,7 +2,7 @@
 # Dev-loop helper behind the Makefile. Keeps one session container ($NAME) running with the
 # repo's configs mounted, and talks to it for screenshots, clips, logs and reloads.
 #   dev.sh up [headless|nested]   start a session (headless: invisible; nested: a window here)
-#   dev.sh down | sh | logs | sync | check
+#   dev.sh down | sh | logs | sync | check | clean-caches
 #   dev.sh shot [panel]           screenshot, optionally with a panel open
 #   dev.sh tour                   every panel + a contact sheet
 #   dev.sh clip                   record a short animation demo
@@ -63,8 +63,11 @@ up() {
         # live: Quickshell hot-reloads on save; matugen templates apply on the next theme change
         -v "$PWD/config/quickshell:/home/dev/.config/quickshell"
         -v "$PWD/config/jollof/matugen:/home/dev/.config/jollof/matugen"
-        # copied in at start and by `make sync` (Hyprland writes colors.lua, so not mounted rw)
-        -v "$PWD/config/hypr:/src/config/hypr:ro"
+        # the other dotfiles are copied in at start and by `make sync` (dev-sync.sh), because the
+        # session writes into them (colors.lua, lazy-lock.json, tmux plugins)
+        -v "$PWD/config:/src/config:ro"
+        # plugin downloads survive restarts: `make clean-caches` drops them
+        -v jollof-nvim-data:/home/dev/.local/share/nvim -v jollof-tmux-plugins:/home/dev/.config/tmux/plugins
         -v "$PWD/scripts:/src/scripts:ro"
         -v "$SHOTS:/shots")
     if [[ -d /dev/dri ]]; then
@@ -90,7 +93,7 @@ up() {
         *) echo "unknown mode $mode"; exit 2 ;;
     esac
     docker run "${args[@]}" "$IMAGE" bash -c \
-        "cd /src/config/hypr && find . -type f ! -name colors.lua -exec cp --parents {} ~/.config/hypr/ \\; ; exec /src/scripts/run-hyprland.sh $mode" >/dev/null
+        "bash /src/scripts/dev-sync.sh; exec /src/scripts/run-hyprland.sh $mode" >/dev/null
     echo "starting $mode session ($NAME)…"
     wait_ready
     echo "ready. Edit config/quickshell and it reloads live; 'make sync' after editing config/hypr."
@@ -135,11 +138,13 @@ case "$cmd" in
     down)  docker rm -f "$NAME" >/dev/null 2>&1 && echo "stopped $NAME" || echo "nothing running" ;;
     sh)    need; docker exec -it "$NAME" bash -c 'source /src/scripts/dev-env.sh; exec bash -i' ;;
     logs)  need; sx "quickshell log 2>&1 | tail -n ${N:-60}"; echo "-- warnings only: make check" ;;
-    sync)  need; sx 'sync_hypr && hyprctl reload >/dev/null && hyprctl configerrors' | grep -v '^$' || echo "Hyprland config reloaded, no errors" ;;
+    sync)  need; sx 'sync_config && hyprctl reload >/dev/null && { tmux source-file ~/.config/tmux/tmux.conf 2>/dev/null || true; } && hyprctl configerrors' | grep -v '^$' \
+               || echo "dotfiles copied in; Hyprland (and any tmux server) reloaded, no errors" ;;
     shot)  shot "${1:-}" ;;
     tour)  need; sx 'bash /src/scripts/dev-tour.sh'; show "$SHOTS/tour/sheet.png" ;;
     clip)  clip ;;
     check) check ;;
     ipc)   need; sx "qs ipc call $*" ;;
+    clean-caches) docker volume rm jollof-nvim-data jollof-tmux-plugins 2>/dev/null; echo "plugin caches removed" ;;
     *)     sed -n '2,11p' "$0"; exit 2 ;;
 esac

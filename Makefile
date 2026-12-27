@@ -11,10 +11,10 @@ DEV := scripts/dev.sh
 export RES OPEN NAME IMAGE
 
 .DEFAULT_GOAL := help
-.PHONY: help image build tools view up down restart sync shot tour clip logs check sh ipc
+.PHONY: help image build tools view up down restart sync shot tour clip logs check sh ipc clean-caches
 
 help: ## list targets
-	@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  \033[1mmake %-9s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  \033[1mmake %-13s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo "  panels for P=: launcher controlcenter calendar overview settingsapp powermenu lock"
 
 ## ---- build
@@ -40,7 +40,7 @@ down: ## stop the session
 restart: ## stop + start headless
 	@$(DEV) down >/dev/null; $(DEV) up headless
 
-sync: ## push config/hypr edits into the session and reload Hyprland
+sync: ## copy config/ edits (hypr, nvim, tmux, foot...) into the session and reload
 	@$(DEV) sync
 
 ## ---- look at it
@@ -65,3 +65,6 @@ sh: ## shell inside the session (hyprctl, qs, grim ready to use)
 
 ipc: ## call shell IPC, e.g. make ipc C="wallpaper random"
 	@$(DEV) ipc $(C)
+
+clean-caches: ## drop the session's Neovim/tmux plugin downloads
+	@$(DEV) clean-caches

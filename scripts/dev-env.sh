@@ -15,11 +15,8 @@ pgrep -f "wtype -s 3600000" >/dev/null || (setsid wtype -s 3600000 >/dev/null 2>
 # Quickshell warnings/errors, minus the noise of services the container doesn't run.
 qslog() { quickshell log 2>&1 | grep -E "WARN|ERROR" | grep -vE "upower|portal|Could not connect to DBus|powerprofilesctl|Network will not work|dropped operation"; }
 
-# Copy the repo's Hyprland config (mounted read-only at /src/config/hypr) over the live one,
-# keeping the generated colors.lua so the current theme survives.
-sync_hypr() {
-    (cd /src/config/hypr && find . -type f ! -name colors.lua -exec cp --parents {} "$HOME/.config/hypr/" \;)
-}
+# Copy the repo's dotfiles (config/, mounted read-only) over the live ones; see dev-sync.sh.
+sync_config() { bash /src/scripts/dev-sync.sh; }
 
 # Open a shell panel by name (launcher, controlcenter, calendar, overview, settingsapp,
 # powermenu, lock); `panel NAME close` undoes it.
@@ -34,4 +31,4 @@ panel() {
     esac >/dev/null
 }
 
-export -f qslog sync_hypr panel   # survive into `make sh`'s interactive bash
+export -f qslog sync_config panel   # survive into `make sh`'s interactive bash
