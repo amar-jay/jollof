@@ -11,7 +11,7 @@ DEV := scripts/dev.sh
 export RES OPEN NAME IMAGE
 
 .DEFAULT_GOAL := help
-.PHONY: help image build tools view up down restart sync shot tour clip logs check sh ipc clean-caches
+.PHONY: help image build tools view up down restart sync shot tour clip logs check sh ipc clean-caches ubuntu-test
 
 help: ## list targets
 	@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  \033[1mmake %-13s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -68,3 +68,6 @@ ipc: ## call shell IPC, e.g. make ipc C="wallpaper random"
 
 clean-caches: ## drop the session's Neovim/tmux plugin downloads
 	@$(DEV) clean-caches
+
+ubuntu-test: ## install on a clean Ubuntu 26.04 container, start it, check it
+	@scripts/test-ubuntu.sh

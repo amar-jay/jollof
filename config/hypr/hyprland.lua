@@ -22,6 +22,12 @@ hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")                          -- Qt apps take the wallpaper palette
 local home = os.getenv("HOME") or ""
+-- the jollof CLI and tools fetched by scripts/extras.sh live here; display managers don't
+-- always put it on PATH
+local path = os.getenv("PATH") or "/usr/local/bin:/usr/bin:/bin"
+if not (":" .. path .. ":"):find(":" .. home .. "/.local/bin:", 1, true) then   -- reloads re-run this
+    hl.env("PATH", home .. "/.local/bin:" .. path)
+end
 hl.env("ZDOTDIR", home .. "/.config/zsh")                         -- amar-jay's zsh config (+ jollof.zsh)
 hl.env("LG_CONFIG_FILE", home .. "/.config/lazygit/config.yml," .. home .. "/.config/lazygit/jollof.yml")
 hl.env("GDK_BACKEND", "wayland,x11,*")
@@ -29,6 +35,19 @@ hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+
+-- NVIDIA: hardware video decoding through nvidia-vaapi-driver, when the driver and it are
+-- installed (Hyprland itself needs nothing else with driver 555+ and nvidia_drm modeset).
+local function exists(path) local f = io.open(path, "r"); if f then f:close() end; return f ~= nil end
+if exists("/proc/driver/nvidia/version") then
+    for _, dir in ipairs({ "/usr/lib/x86_64-linux-gnu/dri", "/usr/lib/dri", "/usr/lib64/dri" }) do
+        if exists(dir .. "/nvidia_drv_video.so") then
+            hl.env("LIBVA_DRIVER_NAME", "nvidia")
+            hl.env("NVD_BACKEND", "direct")
+            break
+        end
+    end
+end
 
 -- Programs used by binds; the shell's Settings → Apps has its own copy for the launcher.
 JOLLOF = {

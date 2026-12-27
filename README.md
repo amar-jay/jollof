@@ -48,13 +48,27 @@ scripts/run.sh nested          # the desktop as a window on your Wayland session
 ## Install on a real machine
 
 ```sh
-scripts/install.sh --deps      # Arch: pacman deps + configs + jollof CLI (backs up old configs)
+scripts/install.sh --deps      # packages + configs + jollof CLI (backs up old configs)
 scripts/install.sh --link      # symlink configs instead, so `git pull` updates the live desktop
 ```
 
-Then log into Hyprland. Personal tweaks go in `~/.config/hypr/user.lua`, which is loaded last and
-never overwritten. Non-Arch hosts need Hyprland 0.57+ and Quickshell 0.3+ from elsewhere; see
-"Building on the host" below.
+`--deps` works on **Arch** (pacman) and **Ubuntu 26.04+** (apt). On Ubuntu, Hyprland 0.57,
+Quickshell 0.3 and matugen come from the `cppiber/hyprland` and `duxlabs/dux-repo` PPAs, which are
+added only if the archive's versions are too old. Everything either distro doesn't package (on
+Ubuntu: yazi, satty, gitui, adw-gtk3, the Material Symbols and JetBrainsMono Nerd fonts) is
+fetched at pinned versions into `~/.local` by `scripts/extras.sh`, which also adds `bat`/`fd`
+shims for Ubuntu's `batcat`/`fdfind`. `--yes` skips the package manager's prompt.
+
+Then log out and pick **Hyprland** on the login screen (GDM, SDDM, ...); your previous desktop
+stays installed. `chsh -s /usr/bin/zsh` makes zsh your login shell. Personal tweaks go in
+`~/.config/hypr/user.lua`, which is loaded last and never overwritten.
+
+**NVIDIA:** driver 555+ with `nvidia_drm` modeset (the default since 560) is all Hyprland needs;
+if `nvidia-vaapi-driver` is installed, hardware video decoding is switched on automatically.
+
+**Testing the Ubuntu path:** `make ubuntu-test` runs the installer on a clean Ubuntu 26.04
+container, starts the result headlessly and checks it; `NAME=jollof-ubuntu SHOTS=out/shots/ubuntu
+make tour` then screenshots it.
 
 ## Using it
 
@@ -437,7 +451,8 @@ your distro, or from the container build:
 * **Arch:** `pacman -S hyprland quickshell` (what `--deps` does), or extract
   `out/*.tar.gz` from `scripts/build.sh --package`. Those are built against the same repos, but
   they write into `/usr` outside pacman, so wrap them in a PKGBUILD for anything long-lived.
-**Non-Arch host (Ubuntu, Fedora, ...):** don't extract the tarballs. They will fail with
+* **Ubuntu 26.04+:** `scripts/install.sh --deps` (packages from the archive plus two PPAs).
+**Other hosts (Fedora, ...):** don't extract the tarballs. They will fail with
 missing or mismatched `.so` versions, and Quickshell will crash on a Qt ABI mismatch. Choose one:
 
 1. Keep running them in the container: `scripts/run.sh nested` on your host session.

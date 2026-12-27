@@ -1,0 +1,24 @@
+# A clean Ubuntu 26.04 machine for `make ubuntu-test`: scripts/install.sh --deps runs in it exactly
+# as on a real install, then the result is started headlessly and checked.
+FROM ubuntu:26.04
+ARG UID=1000
+ARG GID=1000
+ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC LANG=C.UTF-8
+
+# What a desktop install already has (sudo, a session bus, Mesa), plus test-only helpers: labwc as
+# the headless parent compositor, pactl for the virtual audio sink, ffmpeg for contact sheets.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        sudo ca-certificates curl git gnupg software-properties-common dbus dbus-user-session \
+        libgl1-mesa-dri libegl-mesa0 mesa-vulkan-drivers \
+        labwc libcap2-bin pulseaudio-utils ffmpeg \
+    && { setcap -r "$(readlink -f /usr/bin/labwc)" 2>/dev/null || true; } \
+    && rm -rf /var/lib/apt/lists/*
+
+# The image's default `ubuntu` user owns UID 1000; replace it with `dev` matching the host.
+RUN (userdel -r ubuntu 2>/dev/null || true) \
+    && groupadd -g ${GID} dev && useradd -m -u ${UID} -g ${GID} -G video -s /bin/bash dev \
+    && echo "dev ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/dev \
+    && echo "dev:dev" | chpasswd   # test-only password so the lock screen's PAM check works
+ENV XDG_RUNTIME_DIR=/tmp/xdg-runtime
+USER dev
+WORKDIR /home/dev
