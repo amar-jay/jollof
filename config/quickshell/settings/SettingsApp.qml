@@ -365,6 +365,8 @@ Scope {
             spacing: Theme.spacingS
             SettingRow { title: "Position"
                 Segmented { current: app.cfg.bar.position; options: [{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }]; onSelected: v => app.cfg.bar.position = v } }
+            SettingRow { title: "Background"; description: "A full-width glass strip behind the widgets. Off: each widget floats as its own pill"
+                Switch { checked: app.cfg.bar.background; onToggled: c => app.cfg.bar.background = c } }
             SettingRow { title: "System stats"; description: "CPU, memory and temperature (click opens btop)"
                 Switch { checked: app.cfg.bar.showSysStats; onToggled: c => app.cfg.bar.showSysStats = c } }
             SettingRow { title: "24-hour clock"

@@ -20,7 +20,7 @@ Rectangle {
     implicitHeight: Theme.pillHeight
     implicitWidth: row.implicitWidth + padding * 2
     radius: height / 2
-    color: Theme.surfaceContainerHigh
+    color: Theme.tile(Theme.surfaceContainerHigh)   // glass chip; blur shows through over the wallpaper
 
     Behavior on implicitWidth { Anim {} }
 

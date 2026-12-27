@@ -67,6 +67,7 @@ Singleton {
 
             property JsonObject bar: JsonObject {
                 property string position: "top"       // top | bottom
+                property bool background: false       // full-width strip behind the widgets
                 property bool showSysStats: true
                 property bool showSeconds: false
                 property bool use24h: true

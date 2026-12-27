@@ -13,7 +13,7 @@ Rectangle {
     implicitHeight: Theme.pillHeight
     implicitWidth: row.implicitWidth + Theme.spacingS * 2
     radius: height / 2
-    color: Theme.surfaceContainerHigh
+    color: Theme.tile(Theme.surfaceContainerHigh)
     Behavior on implicitWidth { Anim {} }
 
     Row {

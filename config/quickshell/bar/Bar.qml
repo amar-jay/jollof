@@ -20,12 +20,17 @@ PanelWindow {
     // caffeine: the bar is always mapped, so it carries the idle inhibitor
     IdleInhibitor { window: bar; enabled: Idle.caffeine }
 
+    // Optional full-width strip behind the widgets (Settings -> Bar -> Background). Off by
+    // default: every widget is already its own glass pill, so they float over the wallpaper.
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Theme.withAlpha(Theme.surface, Theme.panelAlpha)
+        color: Theme.glass(Theme.surface)
         border.color: Theme.outlineVariant
         border.width: 1
+        opacity: Settings.data.bar.background ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { EffectAnim {} }
     }
 
     RowLayout {

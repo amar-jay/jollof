@@ -188,7 +188,7 @@ devices (pairing, battery) and sound routing with a **per-app volume mixer**.
 
 `Super ,` opens a real window for everything in `~/.config/jollof/settings.json`:
 - **Appearance:** wallpaper gallery, generate a new set, mode, scheme style, accent, roundness, animations, blur style, blur strength, panel transparency
-- **Bar** and **Dock:** including pinned apps and auto-hide
+- **Bar** and **Dock:** position, an optional full-width background strip (off: widgets float as glass pills), pinned apps, auto-hide
 - **Notifications**
 - **Power & idle:** lock, screen-off and suspend timeouts
 - **Night light**
