@@ -30,6 +30,8 @@ PACKAGES=(
     pipewire wireplumber pipewire-pulse networkmanager bluez bluez-utils power-profiles-daemon
     foot btop fastfetch
     neovim tmux git ripgrep fd fzf lazygit gitui nodejs npm tree-sitter-cli unzip
+    zsh yazi poppler ffmpegthumbnailer 7zip jq imagemagick resvg zoxide eza bat
+    zathura zathura-pdf-mupdf imv mpv mpv-mpris qt6ct qt5ct
     inter-font ttf-material-symbols-variable ttf-jetbrains-mono-nerd noto-fonts-emoji
     papirus-icon-theme adw-gtk-theme adwaita-cursors
     go
@@ -57,6 +59,9 @@ for src in config/*/; do
     fi
 done
 
+# --- mpv interface (uosc + thumbfast aren't packaged) ----------------------------------
+run scripts/mpv-scripts.sh "$CONFIG/mpv" || echo "! couldn't fetch uosc/thumbfast (offline?); mpv falls back to its own OSC"
+
 # --- jollof CLI ----------------------------------------------------------------------
 run mkdir -p "$BIN"
 if command -v go >/dev/null; then
@@ -74,6 +79,10 @@ if command -v gsettings >/dev/null; then
     run gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark || true
     run gsettings set org.gnome.desktop.interface font-name "Inter 11" || true
     run gsettings set org.gnome.desktop.interface color-scheme prefer-dark || true
+fi
+
+if [[ "$(basename "${SHELL:-}")" != zsh ]] && command -v zsh >/dev/null; then
+    echo "! your login shell is ${SHELL:-unknown}: \`chsh -s $(command -v zsh)\` to use the zsh config"
 fi
 
 cat <<MSG

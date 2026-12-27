@@ -12,7 +12,8 @@ GTK apps and btop. On first start, jollof generates its own procedural wallpaper
 | **Theming** | matugen palettes from the wallpaper (or a fixed accent), 9 scheme styles, light/dark, palette cross-fade, wallpaper parallax |
 | **Tools** | `jollof` Go CLI (system stats, wallpaper generator, theming, screenshots) · screen recorder · clipboard history · emoji picker · calculator · colour picker · night light · keep-awake · idle lock/DPMS/suspend |
 | **Compositor** | rotating gradient borders · soft themed shadows · Dual-Kawase blur (windows, popups, shell layers) with noise and vibrancy · spring window, fullscreen and workspace transitions · per-layer slide animations · inactive dimming · interactive trackpad gestures |
-| **Configs** | Hyprland (Lua, modular, 90 described binds), Neovim (LazyVim) and tmux from amar-jay/.dotfiles, foot, GTK 3/4, btop, fastfetch, matugen templates |
+| **Apps** | zsh (oh-my-zsh + powerlevel10k), Neovim (LazyVim) and tmux from amar-jay/.dotfiles · yazi · zathura · imv · mpv with uosc · lazygit · zoxide, eza, bat, fzf |
+| **Configs** | Hyprland (Lua, modular, 91 described binds), foot, GTK 3/4, Qt (qt5ct/qt6ct), btop, fastfetch, matugen templates for every app above (+ Vesktop, Pywalfox) |
 
 ## Contents
 
@@ -22,7 +23,9 @@ config/                       dotfiles, installed to ~/.config
   hypr/jollof/                look, input, rules, binds, autostart, colors (generated)
   quickshell/                 the shell (see "Shell architecture")
   jollof/matugen/             matugen config + templates for every themed app
-  nvim/ tmux/                 amar-jay's LazyVim and tmux configs (+ a jollof colourscheme)
+  nvim/ tmux/ zsh/            amar-jay's LazyVim, tmux and zsh configs (+ jollof theming)
+  yazi/ zathura/ imv/ mpv/    terminal file manager, PDF/image/video viewers
+  qt5ct/ qt6ct/ lazygit/      Qt palette and lazygit, themed from the wallpaper
   foot/ gtk-3.0/ gtk-4.0/ btop/ fastfetch/
 tools/                        Go module: hypr/ IPC client, cmd/jollof CLI, cmd/hyprinfo example
 scripts/build.sh              build Hyprland, Quickshell and the Go tools in Docker
@@ -66,6 +69,7 @@ All binds have descriptions. **Settings → Keybinds** lists every one, read liv
 | `Super N` | Control centre | `Super C` | Calendar |
 | `Super ,` | Settings | `Super Esc` | Power menu |
 | `Super Shift Return` | Terminal in tmux (session `main`) | `Super Alt Return` | Neovim |
+| `Super Alt E` | Yazi (terminal file manager) | | |
 | `Super L` | Lock | `Super Return` | Terminal |
 | `Print` / `Shift Print` / `Ctrl Print` | Screenshot region / screen / window | `Super Shift S` | Region screenshot → annotate (satty) |
 | `Super Shift R` | Record screen (again to stop) | `Super Alt R` | Record a region |
@@ -120,6 +124,28 @@ Both configs come from [amar-jay/.dotfiles](https://github.com/amar-jay/.dotfile
   palette, which then follows wallpaper changes live (make it the default in
   `lua/common/lazy.lua`).
 * Terminal apps (nvim, btop, ...) launched from the launcher or dock open in your terminal.
+
+### Shell and apps
+
+* **zsh** — amar-jay's oh-my-zsh + powerlevel10k config (`config/zsh`, used via `ZDOTDIR`). It
+  installs oh-my-zsh, powerlevel10k and zsh-autosuggestions on first start; the prompt takes
+  the wallpaper colours. `jollof.zsh` adds **zoxide** (`z dir`, `zi`, replacing the z plugins),
+  **fzf** (`Ctrl R` history, `Ctrl T` files, `Alt C` cd), **eza** (`ls`, `ll`, `la`, `lt`), **bat**
+  (`cat`, man pages) and `y` to open yazi and cd to where you quit. Make zsh your login shell
+  with `chsh -s /usr/bin/zsh`.
+* **yazi** (`Super Alt E`, `y` in zsh, `Space f y` in Neovim) — previews images inline in foot,
+  plus PDFs, video thumbnails and archives; opens images in **imv**, video in **mpv**, PDFs in
+  **zathura** and text in Neovim.
+* **zathura** — PDF/EPUB with vim keys; `Ctrl R` recolours pages into the wallpaper palette.
+* **imv** — image viewer; `Shift W` makes the current image your wallpaper, `Shift C` copies it.
+* **mpv** — the **uosc** interface with **thumbfast** seek previews (fetched at pinned versions by
+  `scripts/mpv-scripts.sh`, since neither is packaged), coloured from the wallpaper.
+* **Qt apps** — `QT_QPA_PLATFORMTHEME=qt6ct` gives Qt 6 apps the wallpaper palette, Fusion style
+  and Papirus icons. qt5ct gets the same palette; run a Qt 5 app with `QT_QPA_PLATFORMTHEME=qt5ct`.
+* **lazygit** — `config.yml` is yours; the wallpaper theme is layered on via `LG_CONFIG_FILE`.
+* **Vesktop / Firefox** — not installed by jollof, but themed when you do: in Vesktop enable the
+  `jollof` theme (Settings → Themes). For Firefox, `pip install --user pywalfox && pywalfox
+  install` and add the Pywalfox extension; it re-themes on every wallpaper change.
 
 ### Launcher prefixes
 
@@ -190,6 +216,14 @@ wallpaper ──► jollof theme apply IMG -mode dark -scheme tonal-spot
                       ~/.config/btop/themes/jollof.theme
                       ~/.config/tmux/jollof.conf          → tmux status bar, borders, copy mode
                       ~/.local/state/jollof/nvim-palette.lua → `:colorscheme jollof` (applies live)
+                      ~/.local/state/jollof/zsh-colors.zsh   → powerlevel10k prompt, fzf, autosuggestions
+                      ~/.config/qt{5,6}ct/colors/jollof.conf → Qt apps (Fusion style)
+                      ~/.config/yazi/flavors/jollof.yazi    → yazi
+                      ~/.config/zathura/jollof-colors       → zathura (Ctrl+R recolours pages too)
+                      ~/.config/mpv/jollof.conf             → mpv's uosc interface
+                      ~/.config/lazygit/jollof.yml          → lazygit
+                      ~/.config/vesktop/themes/jollof.css   → Vesktop / Discord (if installed)
+                      ~/.cache/wal/colors.json              → Firefox via Pywalfox (if installed)
 ```
 
 To theme another app, add a `[templates.x]` block to `config/jollof/matugen/config.toml`, using

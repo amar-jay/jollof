@@ -1,0 +1,11 @@
+# imv: minimal image viewer
+[options]
+background = 0f0d13
+overlay = false
+overlay_font = Inter:11
+scaling_mode = shrink
+suppress_default_binds = false
+
+[binds]
+<Shift+W> = exec qs ipc call wallpaper set "$imv_current_file"   # make it the wallpaper (and theme)
+<Shift+C> = exec wl-copy < "$imv_current_file"

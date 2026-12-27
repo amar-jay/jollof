@@ -43,3 +43,41 @@ post_hook   = "tmux source-file ~/.config/tmux/tmux.conf >/dev/null 2>&1 || true
 [templates.nvim]
 input_path  = "~/.config/jollof/matugen/templates/nvim-palette.lua"
 output_path = "~/.local/state/jollof/nvim-palette.lua"
+
+[templates.zsh]
+input_path  = "~/.config/jollof/matugen/templates/zsh-colors.zsh"
+output_path = "~/.local/state/jollof/zsh-colors.zsh"
+
+[templates.qt6ct]
+input_path  = "~/.config/jollof/matugen/templates/qtct-colors.conf"
+output_path = "~/.config/qt6ct/colors/jollof.conf"
+
+[templates.qt5ct]
+input_path  = "~/.config/jollof/matugen/templates/qtct-colors.conf"
+output_path = "~/.config/qt5ct/colors/jollof.conf"
+
+[templates.zathura]
+input_path  = "~/.config/jollof/matugen/templates/zathura-colors"
+output_path = "~/.config/zathura/jollof-colors"
+
+[templates.yazi]
+input_path  = "~/.config/jollof/matugen/templates/yazi-flavor.toml"
+output_path = "~/.config/yazi/flavors/jollof.yazi/flavor.toml"
+
+[templates.mpv]
+input_path  = "~/.config/jollof/matugen/templates/mpv.conf"
+output_path = "~/.config/mpv/jollof.conf"
+
+[templates.lazygit]
+input_path  = "~/.config/jollof/matugen/templates/lazygit.yml"
+output_path = "~/.config/lazygit/jollof.yml"
+
+# Only used if you install them: Vesktop (Discord) and Firefox via Pywalfox.
+[templates.vesktop]
+input_path  = "~/.config/jollof/matugen/templates/vesktop.css"
+output_path = "~/.config/vesktop/themes/jollof.css"
+
+[templates.pywal]
+input_path  = "~/.config/jollof/matugen/templates/pywal.json"
+output_path = "~/.cache/wal/colors.json"
+post_hook   = "command -v pywalfox >/dev/null && pywalfox update >/dev/null 2>&1 || true"

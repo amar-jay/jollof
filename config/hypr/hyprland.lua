@@ -20,6 +20,10 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")                          -- Qt apps take the wallpaper palette
+local home = os.getenv("HOME") or ""
+hl.env("ZDOTDIR", home .. "/.config/zsh")                         -- amar-jay's zsh config (+ jollof.zsh)
+hl.env("LG_CONFIG_FILE", home .. "/.config/lazygit/config.yml," .. home .. "/.config/lazygit/jollof.yml")
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("CLUTTER_BACKEND", "wayland")

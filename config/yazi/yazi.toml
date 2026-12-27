@@ -1,0 +1,23 @@
+# yazi: terminal file manager. Images, video, PDFs open in jollof's viewers; text in $EDITOR.
+[mgr]
+ratio          = [ 1, 3, 4 ]
+sort_dir_first = true
+show_hidden    = false
+show_symlink   = true
+linemode       = "size"
+
+[preview]
+max_width  = 1200
+max_height = 1800
+
+[opener]
+image  = [ { run = 'imv %s',     orphan = true, desc = "imv" } ]
+video  = [ { run = 'mpv %s',     orphan = true, desc = "mpv" } ]
+pdf    = [ { run = 'zathura %s', orphan = true, desc = "zathura" } ]
+
+[open]
+prepend_rules = [
+	{ mime = "image/*", use = [ "image", "open", "reveal" ] },
+	{ mime = "{audio,video}/*", use = [ "video", "play", "reveal" ] },
+	{ mime = "application/{pdf,epub+zip}", use = [ "pdf", "open", "reveal" ] },
+]

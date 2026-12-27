@@ -4,3 +4,6 @@ out/
 # written by Neovim/tmux when config/ is symlinked (install.sh --link)
 config/nvim/lazy-lock.json
 config/tmux/plugins/
+config/mpv/scripts/uosc/
+config/mpv/scripts/thumbfast.lua
+config/mpv/fonts/

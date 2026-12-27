@@ -59,19 +59,28 @@ RUN pacman -S --noconfirm --needed \
         neovim tmux ripgrep fd fzf lazygit gitui nodejs npm tree-sitter-cli unzip wget \
     && pacman -Scc --noconfirm
 
+# Shell and desktop apps: zsh (amar-jay's oh-my-zsh + powerlevel10k config), yazi and its preview
+# helpers, zathura, imv, Qt theming (qt5ct/qt6ct) and modern CLI tools (zoxide, eza, bat).
+RUN pacman -S --noconfirm --needed \
+        zsh yazi poppler ffmpegthumbnailer 7zip jq imagemagick resvg \
+        zathura zathura-pdf-mupdf imv qt6ct qt5ct zoxide eza bat \
+    && pacman -Scc --noconfirm
+
 # Dev user whose UID/GID match the host so files in the mounted sources stay yours.
 RUN groupadd -g ${GID} ${USERNAME} 2>/dev/null || true \
-    && useradd -m -u ${UID} -g ${GID} -G video,input,seat -s /bin/bash ${USERNAME} \
+    && useradd -m -u ${UID} -g ${GID} -G video,input,seat -s /bin/zsh ${USERNAME} \
     && echo "${USERNAME} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/${USERNAME} \
     && echo "${USERNAME}:${USERNAME}" | chpasswd   # test-only password so the lock screen's PAM login works
 
 # All dotfiles (hypr, quickshell, jollof, foot, gtk, btop, nvim, tmux) land in ~/.config.
 COPY config/                  /home/${USERNAME}/.config/
 COPY scripts/run-hyprland.sh  /usr/local/bin/run-hyprland
+COPY scripts/mpv-scripts.sh   /usr/local/bin/jollof-mpv-scripts
 # Plugin dirs exist up front so `make up/view` can mount persistent volumes over them;
 # `qs` is the short name installs provide, pointed at the mounted dev build.
 RUN mkdir -p /home/${USERNAME}/.local/share/nvim /home/${USERNAME}/.local/state \
              /home/${USERNAME}/.config/tmux/plugins \
+    && jollof-mpv-scripts /home/${USERNAME}/.config/mpv \
     && chown -R ${UID}:${GID} /home/${USERNAME}/.config /home/${USERNAME}/.local \
     && chmod +x /usr/local/bin/run-hyprland \
     && ln -sf /src/quickshell/build/src/quickshell /usr/local/bin/qs

@@ -1,0 +1,6 @@
+# lazygit: your settings go here. The wallpaper theme is layered on top (jollof.yml, via
+# LG_CONFIG_FILE in ~/.config/zsh/jollof.zsh).
+gui:
+  nerdFontsVersion: "3"
+  border: rounded
+  showIcons: true
