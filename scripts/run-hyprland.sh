@@ -69,6 +69,7 @@ case "$MODE" in
     done
     [[ -n "$PARENT" ]] || { echo "headless parent (labwc) failed:"; cat /tmp/labwc-parent.log; exit 1; }
     export WAYLAND_DISPLAY="$PARENT"
+    export JOLLOF_SCALE="${JOLLOF_SCALE:-1}"   # headless outputs report no physical size
     unset WLR_BACKENDS WLR_RENDERER WLR_RENDER_DRM_DEVICE WLR_LIBINPUT_NO_DEVICES
     start_audio || true
     ;;

@@ -135,6 +135,9 @@ Singleton {
     readonly property real fontSizeDisplay: 64
     readonly property real iconSize: 18
 
+    // translucent panels let Hyprland's layer blur show through
+    readonly property real panelAlpha: 0.82
+
     // ---------------------------------------------------------------- bar geometry
     readonly property real barHeight: 40
     readonly property real barGap: 6

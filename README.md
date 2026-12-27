@@ -1,140 +1,227 @@
-# Hyprland + Quickshell (+ Go tools) in Docker
+# jollof
 
-A reproducible Arch Linux container for building and testing
-[Hyprland](https://github.com/hyprwm/Hyprland) with a
-[Quickshell](https://quickshell.org) bar, plus a Go environment for custom utilities that talk to
-Hyprland's IPC. All sources live on the host and are mounted into the container, so edits, `git`
-and build outputs stay in your working tree.
+A complete Material You desktop for **Hyprland 0.57**, built on **Quickshell 0.3**, plus the Docker
+environment that builds and tests all of it headlessly.
 
-| Component  | Default ref | Notes |
-|------------|-------------|-------|
-| Hyprland   | `v0.57.2`   | Matches the aquamarine/hyprutils/hyprlang versions Arch ships. Config is **Lua** (`hyprland.lua`) since 0.57. |
-| Quickshell | `v0.3.2`    | Built against the image's Qt (6.12). Quickshell uses private Qt APIs and must be rebuilt for every Qt release. |
-| Go         | 1.27 (Arch `go`) | Toolchain for `tools/`. `GOTOOLCHAIN=local`; the module uses only the standard library. |
+Pick a wallpaper and everything re-themes from it: the shell, Hyprland's borders, the terminal,
+GTK apps and btop. On first start, jollof generates its own procedural wallpapers.
 
-## Layout
+| | |
+|---|---|
+| **Shell** | floating bar · magnifying dock · launcher / command palette · control centre · notification centre · calendar + weather · workspace overview with live previews · lock screen · power menu · OSDs · Settings app |
+| **Theming** | matugen palettes from the wallpaper (or a fixed accent), 9 scheme styles, light/dark, palette cross-fade, wallpaper parallax |
+| **Tools** | `jollof` Go CLI (system stats, wallpaper generator, theming, screenshots) · screen recorder · clipboard history · emoji picker · calculator · colour picker · night light · keep-awake · idle lock/DPMS/suspend |
+| **Configs** | Hyprland (Lua, modular, 88 described binds), foot, GTK 3/4, btop, fastfetch, matugen templates |
+
+## Contents
 
 ```
-Dockerfile                 Arch image: toolchain, Hyprland + Quickshell deps, dev user, test runtime
-config/hyprland.lua        Minimal Hyprland test config; starts Quickshell and foot
-config/quickshell/         The shell: bar, dock, notifications, volume OSD (see "The shell")
-scripts/build.sh           Clone (if needed) + build Hyprland and Quickshell in the container
-scripts/run.sh             Start the container with mounts + GPU passthrough
-scripts/run-hyprland.sh    In-container launcher (installed as `run-hyprland`)
-tools/                     Go module `jollof/tools`: hypr/ IPC package + cmd/hyprinfo example
-hyprland-src/ quickshell-src/   Source checkouts (git-ignored)
-out/                       Packaged install trees + tarballs (git-ignored)
+config/                       dotfiles, installed to ~/.config
+  hypr/hyprland.lua           entry point; requires jollof/*.lua, then your own user.lua
+  hypr/jollof/                look, input, rules, binds, autostart, colors (generated)
+  quickshell/                 the shell (see "Shell architecture")
+  jollof/matugen/             matugen config + templates for every themed app
+  foot/ gtk-3.0/ gtk-4.0/ btop/ fastfetch/
+tools/                        Go module: hypr/ IPC client, cmd/jollof CLI, cmd/hyprinfo example
+scripts/build.sh              build Hyprland, Quickshell and the Go tools in Docker
+scripts/run.sh                run the container (headless / nested / shell) with GPU passthrough
+scripts/run-hyprland.sh       in-container session launcher (installed as run-hyprland)
+scripts/install.sh            install configs + jollof CLI on a real machine
+Dockerfile                    Arch image with every build and runtime dependency
 ```
 
-## Quick start
+## Quick start (container)
 
 ```sh
 docker build --build-arg UID=$(id -u) --build-arg GID=$(id -g) -t hyprland-dev .
-scripts/build.sh               # clones + builds Hyprland, Quickshell and tools/ (~7 min cold on 16 cores)
-scripts/run.sh headless        # Hyprland + Quickshell, no display needed
-scripts/run.sh nested          # same, but as a window on your host Wayland session
-scripts/run.sh                 # interactive shell (Hyprland/hyprctl/quickshell on PATH)
+scripts/build.sh               # clones + builds Hyprland, Quickshell and tools/ (~7 min cold)
+scripts/run.sh headless        # full desktop with no display (drive it with qs ipc / hyprctl)
+scripts/run.sh nested          # the desktop as a window on your Wayland session
 ```
 
-### Build script
+## Install on a real machine
+
+```sh
+scripts/install.sh --deps      # Arch: pacman deps + configs + jollof CLI (backs up old configs)
+scripts/install.sh --link      # symlink configs instead, so `git pull` updates the live desktop
+```
+
+Then log into Hyprland. Personal tweaks go in `~/.config/hypr/user.lua`, which is loaded last and
+never overwritten. Non-Arch hosts need Hyprland 0.57+ and Quickshell 0.3+ from elsewhere; see
+"Building on the host" below.
+
+## Using it
+
+### Keybinds (highlights)
+
+All binds have descriptions. **Settings → Keybinds** lists every one, read live from `hyprctl binds`.
+
+| Keys | Action | Keys | Action |
+|---|---|---|---|
+| `Super Space` | Launcher | `Super Tab` | Workspace overview |
+| `Super V` | Clipboard history | `Super .` | Emoji picker |
+| `Super N` | Control centre | `Super C` | Calendar |
+| `Super ,` | Settings | `Super Esc` | Power menu |
+| `Super L` | Lock | `Super Return` | Terminal |
+| `Print` / `Shift Print` / `Ctrl Print` | Screenshot region / screen / window | `Super Shift S` | Region screenshot → annotate (satty) |
+| `Super Shift R` | Record screen (again to stop) | `Super Alt R` | Record a region |
+| `Super Shift W` | Random wallpaper | `Super Shift T` | Toggle dark / light |
+| `Super Shift C` | Colour picker | `Super Shift N` / `I` | Do not disturb / keep-awake |
+| `Super 1-0`, `Super Shift 1-0` | Workspace, move window | `Super S` / `Super Alt S` | Scratchpad / send to it |
+| `Super h j k` + arrows | Focus | `Super Shift hjkl` | Move window |
+| `Super Ctrl arrows` | Resize | `Super F` / `Shift F` | Fullscreen / float |
+
+Media, volume, brightness and the lid switch also work on the lock screen.
+
+### Launcher prefixes
+
+| Prefix | Mode | Prefix | Mode |
+|---|---|---|---|
+| *(none)* | apps by frequency, inline maths, actions, web fallback | `=` | calculator (qalc) |
+| `;` | clipboard history (`Del` removes) | `:` | emoji (copies and types it) |
+| `/` | open windows | `>` | run a command (`Ctrl Enter`: in a terminal) |
+| `?` | web search | `!` | actions: lock, power, theme, wallpapers, screenshots, recording, picker, DND, night light |
+
+`Tab` cycles modes; `Ctrl J/K` or arrows move.
+
+### Control centre
+
+Quick toggles for Wi-Fi/Ethernet, Bluetooth, DND, night light, keep-awake, dark mode, microphone,
+screen recording (right-click: region) and power profile. Each one hides when its backend is
+missing. There are volume, mic and brightness sliders, a media card with blurred art and seeking,
+and the notification history. Detail pages cover Wi-Fi networks (with password entry), Bluetooth
+devices (pairing, battery) and sound routing with a **per-app volume mixer**.
+
+### Settings
+
+`Super ,` opens a real window for everything in `~/.config/jollof/settings.json`:
+- **Appearance:** wallpaper gallery, generate a new set, mode, scheme style, accent, roundness, animations
+- **Bar** and **Dock:** including pinned apps and auto-hide
+- **Notifications**
+- **Power & idle:** lock, screen-off and suspend timeouts
+- **Night light**
+- **Weather:** off by default
+- **Default apps**
+- **Keybinds**
+- **About**
+
+The file can also be edited by hand, since changes are picked up live, or over IPC:
+
+```sh
+qs ipc call settings set bar.position bottom
+qs ipc call settings get weather.city
+```
+
+### IPC reference
+
+Everything the binds do is available to scripts through `qs ipc call <target> <function>`:
+
+| Target | Functions |
+|---|---|
+| `launcher` | `toggle`, `open <prefix>`, `close` |
+| `controlcenter` · `calendar` · `overview` · `settingsapp` | `toggle` (+ `open`/`close`, `open <section>`) |
+| `wallpaper` | `set <path>`, `random`, `next`, `prev`, `get`, `mode <dark\|light>`, `toggleMode` |
+| `settings` | `set <path> <json>`, `get <path>` |
+| `session` | `lock`, `logout`, `suspend`, `reboot`, `poweroff`, `menu` |
+| `lock` | `lock`, `isLocked` |
+| `audio` | `up`, `down`, `mute`, `micMute`, `get` |
+| `brightness` | `up`, `down`, `set <percent>` |
+| `recorder` | `toggle`, `screen`, `screenAudio`, `region`, `stop`, `status` |
+| `notifications` | `clear`, `dnd`, `count` |
+| `nightlight` · `idle` | `toggle` · `caffeine`, `get` |
+
+## Theming pipeline
+
+```
+wallpaper ──► jollof theme apply IMG -mode dark -scheme tonal-spot
+                 └─ matugen (config/jollof/matugen) renders:
+                      ~/.local/state/jollof/colors.json   → shell (cross-fades live)
+                      ~/.config/hypr/jollof/colors.lua    → borders/shadows (Hyprland reloads)
+                      ~/.config/foot/colors.ini           → terminal, ANSI colours harmonised to the wallpaper
+                      ~/.config/gtk-{3,4}.0/colors.css    → libadwaita / adw-gtk3 named colours
+                      ~/.config/btop/themes/jollof.theme
+```
+
+To theme another app, add a `[templates.x]` block to `config/jollof/matugen/config.toml`, using
+`{{colors.<role>.default.hex}}` in the template. With **Colours from wallpaper** off, the same
+pipeline runs from the accent colour (`jollof theme apply '#3e8ed0'`).
+
+## The `jollof` CLI
+
+```sh
+jollof sysinfo [-interval 2s] [-once]        # JSON lines: cpu, cores, mem, swap, disk, temp, net, load, uptime
+jollof wallpaper gen [-n 8] [-dir D] [-size 2560x1440] [-seed N] [-style aurora|waves|mixed]
+jollof theme apply IMAGE|#hex [-mode dark|light] [-scheme tonal-spot|vibrant|expressive|...]
+jollof screenshot region|window|screen|all [-edit] [-no-copy] [-no-notify]
+```
+
+The bar's stats chip is fed by `jollof sysinfo`. The wallpaper generator renders domain-warped
+"aurora" light fields and layered "waves" landscapes with grain. It's deterministic per seed, and
+each wallpaper uses a different base hue, so every one themes differently.
+
+## Shell architecture
+
+```
+config/quickshell/
+  shell.qml          wires everything up (pragma IconTheme Papirus-Dark)
+  common/            Theme (tokens + live palette), Anim curves, Pill, Icon, Label, Slider,
+                     IconButton, PanelHost (create-on-open overlay host for popouts)
+  services/          Settings (JsonAdapter), Paths, Wallpaper, SysInfo, Notifs (daemon + history),
+                     Audio, Brightness, NightLight, PowerProfile, Idle, Weather, Recorder,
+                     Session, Hypr (Lua/legacy dispatch), Panels (open-by-name bus)
+  bar/ dock/ launcher/ controlcenter/ notifications/ calendar/ overview/
+  lock/ powermenu/ osd/ wallpaper/ settings/
+```
+
+Design notes:
+* **Popouts are created per open.** Hyprland only hands a layer surface exclusive keyboard focus
+  when it maps, so `PanelHost` and the launcher build a fresh window on each open and destroy it
+  after the close animation.
+* **The lock screen uses `ext-session-lock`.** If the shell crashes, the compositor keeps the
+  session locked. PAM uses `lock/pam/password.conf` (`pam_unix`).
+* **Panels are translucent** (`Theme.panelAlpha`), and Hyprland layer rules blur behind every
+  `jollof-*` namespace.
+* Design is adapted from dux-shell (DankMaterialShell) and crawraps/widgets-collection, both MIT.
+  See `config/quickshell/THIRD_PARTY.md`.
+
+## Testing headlessly
+
+`scripts/run.sh headless` starts a session D-Bus, PipeWire with a virtual sink, and an invisible
+labwc on the GPU, with Hyprland nested inside it. The shell and every popout can be driven and
+captured from a shell in the container:
+
+```sh
+docker exec -it hyprland-dev bash
+export WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$(ls $XDG_RUNTIME_DIR/hypr | head -1)
+export DBUS_SESSION_BUS_ADDRESS=$(tr '\0' '\n' </proc/$(pgrep -x quickshell)/environ | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p')
+setsid wtype -s 3600000 &        # a persistent virtual keyboard (see below)
+qs ipc call launcher toggle; wtype "fire"; grim /tmp/shot.png
+qs ipc call lock lock; wtype dev; wtype -k Return       # the image's test password is "dev"
+quickshell log                   # QML warnings / errors
+```
+
+Gotchas the harness handles:
+* **No real keyboard.** Each `wtype` call creates and destroys a virtual keyboard. While none
+  exists, the seat has no keyboard capability and focus can't be delivered. A long-lived
+  `wtype -s` keeps one present, like a real session.
+* **No physical monitor size.** `scale = "auto"` would pick 2×, so headless mode exports
+  `JOLLOF_SCALE=1`, which `hyprland.lua` honours.
+* **No system bus.** NetworkManager, Bluetooth, UPower and power-profiles widgets hide
+  themselves. They're written against Quickshell's APIs but untested here.
+* `notify-send -A …` blocks until an action is chosen, so run it with `setsid … &`.
+* **Watchdog.** Hyprland runs under `start-hyprland`; set `WATCHDOG=0` to run it bare
+  (e.g. under gdb). `AUDIO=0` skips PipeWire.
+
+## Building
 
 ```sh
 scripts/build.sh [hyprland|quickshell|tools ...] [--clean] [--package]
 HYPR_REF=v0.57.2 QS_REF=v0.3.2 BUILD_TYPE=Debug scripts/build.sh --clean
 ```
 
-* Builds incrementally; `--clean` wipes `build/`. A cache configured from a different mount path
-  is wiped automatically.
-* `--package` stages `cmake --install` into `out/<project>/root/` with prefix `/usr` and writes
-  `out/hyprland-<tag>.tar.gz` and `out/quickshell-<tag>.tar.gz`. For tools it writes
-  `out/tools/root/usr/bin/*` and `out/tools.tar.gz`.
-* Building Hyprland's git `main` usually needs newer aquamarine/hyprutils than Arch has. If you
-  bump `HYPR_REF`, also build those libraries or wait for Arch to update them.
-
-### Testing modes
-
-**headless** starts an invisible **labwc** (wlroots, headless backend, GLES2 on a render node) and
-nests Hyprland inside it. Drive it with `hyprctl` and capture output with `grim`:
-
-```sh
-docker exec -it hyprland-dev bash
-export HYPRLAND_INSTANCE_SIGNATURE=$(ls $XDG_RUNTIME_DIR/hypr | head -1)
-hyprctl clients; hyprctl layers               # shell surfaces: jollof-bar, jollof-dock, ...
-WAYLAND_DISPLAY=wayland-1 grim /tmp/shot.png  # wayland-1 = the nested Hyprland
-```
-
-Why not plain headless? Aquamarine 0.16's headless backend has no buffer allocator of its own.
-The DRM backend needs a seat and DRM master, which a container shouldn't take from your host
-compositor. labwc is the parent because aquamarine binds `xdg_wm_base` v6; sway, weston and cage
-only offer v5, and Hyprland's connection to them dies with a protocol error.
-
-**nested** bind-mounts your host's Wayland socket, so Hyprland opens as a window and you can use
-it interactively. `SUPER+Return` opens foot, `SUPER+SHIFT+R` reloads Quickshell, and
-`SUPER+SHIFT+E` exits.
-
-## The shell
-
-`config/quickshell/` is a Material 3 "expressive" desktop shell. It's cherry-picked from two
-MIT-licensed projects: [dux-shell](https://github.com/duxlabs-dev/dux-shell) (formerly
-DankMaterialShell) for the design system and bar widgets, and
-[crawraps/widgets-collection](https://github.com/crawraps/widgets-collection) for the dock.
-dux-shell's widgets depend on its own settings store, services and Go daemon, so they were
-**re-implemented as standalone files** rather than copied verbatim. Attribution and licences are
-in `config/quickshell/THIRD_PARTY.md`.
-
-```
-shell.qml                    root: per-screen Bar + Dock, Notifications, VolumeOsd
-common/Theme.qml             tokens: dux "Purple" palette, spacing, type, M3 motion curves
-common/{Anim,EffectAnim,ColorAnim}.qml   expressive spatial / effect / colour animations
-common/{Pill,Icon,Label}.qml chip with hover state layer, Material Symbols glyph, Inter text
-bar/Bar.qml                  floating bar: Workspaces, FocusedApp | Clock, Media | Tray, Volume, Battery
-bar/Workspaces.qml           focused workspace stretches into a labelled pill; occupied = filled dot
-bar/FocusedApp.qml           app icon + window title
-bar/Clock.qml                date + time (click toggles seconds)
-bar/Media.qml                MPRIS: play/pause, level bars, title • artist (right-click next, scroll skip)
-bar/Tray.qml                 StatusNotifier tray (left activate, right menu, middle secondary)
-bar/Volume.qml               PipeWire default sink (scroll to change, click to mute)
-bar/Battery.qml              UPower; hidden when there is no laptop battery
-dock/Dock.qml                magnifying dock with running-app dots; edit `pinned` to choose apps
-notifications/*.qml          notification daemon + cards (actions, markup, auto-expire, slide-in)
-osd/VolumeOsd.qml            volume pill on change
-```
-
-To re-theme, edit the palette in `common/Theme.qml`. dux-shell's other stock palettes
-(`quickshell/Common/StockThemes.js` upstream) drop straight in.
-
-Fonts: **Inter** and **Material Symbols Rounded** (`inter-font`, `ttf-material-symbols-variable`).
-
-### Testing the shell headlessly
-
-Headless mode runs a session D-Bus (needed for notifications, the tray and MPRIS) and PipeWire
-with a virtual sink, so every widget except Battery can be exercised. Battery needs the
-*system* bus. To skip audio, set `AUDIO=0`. Hyprland is launched through its `start-hyprland`
-watchdog; set `WATCHDOG=0` to run it directly, e.g. under gdb.
-
-```sh
-docker exec -it hyprland-dev bash
-export WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$(ls $XDG_RUNTIME_DIR/hypr | head -1)
-export DBUS_SESSION_BUS_ADDRESS=$(tr '\0' '\n' </proc/$(pgrep -x quickshell)/environ | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p')
-export PULSE_SERVER=unix:$XDG_RUNTIME_DIR/pulse/native
-notify-send -a Demo -A ok=OK "Hello" "<b>markup</b> works"          # notification card
-mpv --no-video --loop av://lavfi:sine --force-media-title=Demo &     # media chip
-pactl set-sink-volume @DEFAULT_SINK@ 35%                              # volume chip + OSD
-quickshell log                                                        # QML warnings/errors
-grim /tmp/shot.png                                                    # screenshot
-```
-
-### Editing the shell
-
-`config/quickshell/` and `config/hyprland.lua` are copied into the image at
-`~/.config/quickshell/` and `~/.config/hypr/`. To iterate without rebuilding the image, mount them:
-
-```sh
-docker run ... -v $PWD/config/quickshell:/home/dev/.config/quickshell \
-               -v $PWD/config/hyprland.lua:/home/dev/.config/hypr/hyprland.lua ...
-```
-
-Quickshell hot-reloads when any file in the config changes.
+`--package` stages `cmake --install` trees in `out/<project>/root/` with tarballs. Hyprland is
+pinned to the release that matches Arch's aquamarine and hyprutils. Quickshell must be rebuilt
+against every Qt release.
 
 ## Go environment and custom utilities
 
@@ -234,28 +321,14 @@ image, so it adds the numeric GIDs rather than names.
   passed in), you'd take over the display from your host compositor. Do that only on a spare
   VT or machine.
 
-## Installing on the host
+## Building on the host
 
-The binaries are built against **Arch's** glibc, Qt 6.12 and Hypr* libraries.
+`scripts/install.sh` handles configs and the CLI. The compositor and shell themselves come from
+your distro, or from the container build:
 
-**Arch host (same repos, up to date):**
-
-```sh
-scripts/build.sh --package
-sudo pacman -S --needed $(docker run --rm hyprland-dev bash -c \
-  "pacman -Si hyprland quickshell | sed -n 's/^Depends On *: //p'" | tr -s ' ' '\n' | grep -v '\.so' | sed 's/[<>=].*//')
-sudo tar -C / -xzf out/hyprland-v0.57.2.tar.gz
-sudo tar -C / -xzf out/quickshell-v0.3.2.tar.gz
-mkdir -p ~/.config/hypr ~/.config/quickshell
-cp -n config/hyprland.lua ~/.config/hypr/ && cp -rn config/quickshell/. ~/.config/quickshell/
-sudo pacman -S --needed inter-font ttf-material-symbols-variable   # fonts the shell uses
-```
-
-This writes into `/usr` outside pacman's knowledge, and the files will clash with the `hyprland`
-and `quickshell` packages. For something cleaner, extract into `/usr/local` (rebuild with
-`-DCMAKE_INSTALL_PREFIX=/usr/local`) or wrap `out/<project>/root` in a PKGBUILD. Rebuild
-Quickshell after every Qt upgrade.
-
+* **Arch:** `pacman -S hyprland quickshell` (what `--deps` does), or extract
+  `out/*.tar.gz` from `scripts/build.sh --package`. Those are built against the same repos, but
+  they write into `/usr` outside pacman, so wrap them in a PKGBUILD for anything long-lived.
 **Non-Arch host (Ubuntu, Fedora, ...):** don't extract the tarballs. They will fail with
 missing or mismatched `.so` versions, and Quickshell will crash on a Qt ABI mismatch. Choose one:
 

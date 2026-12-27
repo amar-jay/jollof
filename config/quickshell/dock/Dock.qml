@@ -30,15 +30,18 @@ PanelWindow {
     readonly property var runningClasses: Hyprland.toplevels.values
         .map(t => (t.lastIpcObject?.class ?? "").toLowerCase()).filter(c => c)
     property int current: -1
+    readonly property bool autoHide: Settings.data.dock.autoHide
+    readonly property bool revealed: !autoHide || hover.hovered || current >= 0
 
     visible: Settings.data.dock.enabled
     anchors.bottom: true
-    margins.bottom: Theme.barGap
+    margins.bottom: dock.autoHide ? 0 : Theme.barGap   // with auto-hide the edge strip must touch the screen edge
     implicitWidth: tray.width + iconSize * 2
     implicitHeight: iconSize * (1 + scaleFactor) + Theme.spacingS * 2 + 30   // room for magnify + label
     color: "transparent"
-    mask: Region { item: tray }        // only the tray itself takes input/space
-    exclusiveZone: iconSize + Theme.spacingS * 2 + Theme.barGap
+    // only the tray (or, while hidden, a thin strip at the edge) takes input
+    mask: Region { item: dock.revealed ? tray : edge }
+    exclusiveZone: autoHide ? 0 : iconSize + Theme.spacingS * 2 + Theme.barGap
     WlrLayershell.namespace: "jollof-dock"
 
     // widgets-collection's DockItem.pseudoScale, unchanged in behaviour
@@ -51,14 +54,25 @@ PanelWindow {
         return diff / falloff * sc;
     }
 
+    HoverHandler { id: hover }
+    Item {
+        id: edge
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: tray.width
+        height: 6
+    }
+
     Rectangle {
         id: tray
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: !dock.revealed ? -(height + 4) : dock.autoHide ? Theme.barGap : 0
+        Behavior on anchors.bottomMargin { Anim { duration: Theme.durDefaultSpatial } }
         anchors.horizontalCenter: parent.horizontalCenter
         width: row.width + Theme.spacingS * 2
         height: dock.iconSize + Theme.spacingS * 2
         radius: Theme.radiusXL
-        color: Theme.withAlpha(Theme.surface, 0.94)
+        color: Theme.withAlpha(Theme.surface, Theme.panelAlpha)
         border.color: Theme.outlineVariant
         border.width: 1
 

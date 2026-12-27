@@ -1,0 +1,522 @@
+// jollof Settings: a real window (floats via a Hyprland rule) for every option in
+// ~/.config/jollof/settings.json, a wallpaper gallery, and a live keybind cheat sheet.
+// IPC: qs ipc call settingsapp toggle | open [section]
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Widgets
+import qs.common
+import qs.services
+
+Scope {
+    id: app
+    property bool open: false
+    property string section: "appearance"
+
+    readonly property var sections: [
+        { id: "appearance", label: "Appearance", glyph: "palette" },
+        { id: "bar", label: "Bar", glyph: "toolbar" },
+        { id: "dock", label: "Dock", glyph: "dock_to_bottom" },
+        { id: "notifications", label: "Notifications", glyph: "notifications" },
+        { id: "power", label: "Power & idle", glyph: "battery_charging_full" },
+        { id: "nightlight", label: "Night light", glyph: "nightlight" },
+        { id: "weather", label: "Weather", glyph: "partly_cloudy_day" },
+        { id: "apps", label: "Default apps", glyph: "apps" },
+        { id: "keybinds", label: "Keybinds", glyph: "keyboard" },
+        { id: "about", label: "About", glyph: "info" }
+    ]
+    readonly property var cfg: Settings.data
+
+    IpcHandler {
+        target: "settingsapp"
+        function toggle(): void { app.open = !app.open; }
+        function open(section: string): void { if (section) app.section = section; app.open = true; }
+    }
+    Connections {
+        target: Panels
+        function onRequested(name) { if (name === "settings") app.open = !app.open; }
+    }
+
+    LazyLoader {
+        active: app.open
+        FloatingWindow {
+            id: win
+            title: "jollof Settings"
+            implicitWidth: 1040
+            implicitHeight: 700
+            minimumSize: Qt.size(760, 480)
+            color: Theme.surface
+            visible: true
+            onVisibleChanged: if (!visible) app.open = false
+
+            RowLayout {
+                anchors.fill: parent
+                spacing: 0
+
+                // ---------------- navigation rail
+                Rectangle {
+                    Layout.fillHeight: true
+                    implicitWidth: 232
+                    color: Theme.surfaceContainerLow
+                    ColumnLayout {
+                        anchors { fill: parent; margins: Theme.spacingM }
+                        spacing: Theme.spacingXS
+                        RowLayout {
+                            Layout.margins: Theme.spacingS
+                            Layout.bottomMargin: Theme.spacingL
+                            spacing: Theme.spacingS
+                            Rectangle {
+                                implicitWidth: 36; implicitHeight: 36; radius: 12
+                                color: Theme.primary
+                                Icon { anchors.centerIn: parent; name: "tune"; color: Theme.primaryText; filled: true }
+                            }
+                            Label { text: "Settings"; font.pixelSize: Theme.fontSizeXLarge; font.weight: Font.DemiBold }
+                        }
+                        Repeater {
+                            model: app.sections
+                            Rectangle {
+                                required property var modelData
+                                readonly property bool on: app.section === modelData.id
+                                Layout.fillWidth: true
+                                implicitHeight: 44
+                                radius: 22
+                                color: on ? Theme.secondaryContainer : navMouse.containsMouse ? Theme.withAlpha(Theme.surfaceText, 0.06) : "transparent"
+                                Behavior on color { ColorAnim {} }
+                                RowLayout {
+                                    anchors { fill: parent; leftMargin: Theme.spacingL }
+                                    spacing: Theme.spacingM
+                                    Icon { name: modelData.glyph; filled: on; color: on ? Theme.secondaryContainerText : Theme.surfaceVariantText }
+                                    Label { Layout.fillWidth: true; text: modelData.label; font.weight: on ? Font.DemiBold : Font.Medium; color: on ? Theme.secondaryContainerText : Theme.surfaceText }
+                                }
+                                MouseArea { id: navMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.section = modelData.id }
+                            }
+                        }
+                        Item { Layout.fillHeight: true }
+                        Label {
+                            Layout.margins: Theme.spacingS
+                            text: "Saved to ~/.config/jollof/settings.json"
+                            color: Theme.surfaceVariantText
+                            font.pixelSize: Theme.fontSizeXSmall + 1
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
+                    }
+                }
+
+                // ---------------- content
+                Flickable {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    contentHeight: page.implicitHeight + 64
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    ColumnLayout {
+                        id: page
+                        x: 32
+                        y: 28
+                        width: parent.width - 64
+                        spacing: Theme.spacingS
+
+                        Label {
+                            text: app.sections.find(s => s.id === app.section)?.label ?? ""
+                            font.pixelSize: Theme.fontSizeHeadline
+                            font.weight: Font.Medium
+                            Layout.bottomMargin: Theme.spacingM
+                        }
+
+                        Loader {
+                            Layout.fillWidth: true
+                            sourceComponent: ({ appearance: appearancePage, bar: barPage, dock: dockPage, notifications: notifPage,
+                                                power: powerPage, nightlight: nightPage, weather: weatherPage, apps: appsPage,
+                                                keybinds: keybindsPage, about: aboutPage })[app.section]
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    component Heading: Label {
+        Layout.topMargin: Theme.spacingL
+        Layout.bottomMargin: Theme.spacingXS
+        color: Theme.primary
+        font.weight: Font.DemiBold
+    }
+    component Number: Label {
+        Layout.preferredWidth: 64
+        horizontalAlignment: Text.AlignRight
+        color: Theme.surfaceVariantText
+        font.features: ({ "tnum": 1 })
+    }
+
+    // ================================================================ pages
+    Component {
+        id: appearancePage
+        ColumnLayout {
+            spacing: Theme.spacingS
+            Heading { text: "Wallpaper" }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: Math.max(2, Math.floor(width / 200))
+                columnSpacing: Theme.spacingS
+                rowSpacing: Theme.spacingS
+                Repeater {
+                    model: Wallpaper.list
+                    ClippingRectangle {
+                        id: thumb
+                        required property string modelData
+                        readonly property bool on: Wallpaper.current === modelData
+                        Layout.fillWidth: true
+                        implicitHeight: width * 9 / 16
+                        radius: on ? Theme.radiusXL : Theme.radiusM
+                        color: Theme.surfaceContainerHigh
+                        border.width: on ? 3 : 0
+                        border.color: Theme.primary
+                        Behavior on radius { Anim {} }
+                        Image {
+                            anchors.fill: parent
+                            source: Paths.url(modelData)
+                            sourceSize: Qt.size(360, 200)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                        Rectangle {
+                            visible: thumb.on
+                            anchors { right: parent.right; top: parent.top; margins: Theme.spacingS }
+                            implicitWidth: 28; implicitHeight: 28; radius: 14
+                            color: Theme.primary
+                            Icon { anchors.centerIn: parent; name: "check"; color: Theme.primaryText; size: 18 }
+                        }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Wallpaper.set(modelData) }
+                    }
+                }
+            }
+            RowLayout {
+                spacing: Theme.spacingS
+                Pill { color: Theme.secondaryContainer; onClicked: Wallpaper.random()
+                    Icon { name: "shuffle"; color: Theme.secondaryContainerText } Label { text: "Random"; color: Theme.secondaryContainerText; font.weight: Font.DemiBold } }
+                Pill { color: Theme.secondaryContainer
+                    onClicked: Quickshell.execDetached(["sh", "-c", `jollof wallpaper gen -n 8 -seed $(date +%s) -dir ${Paths.shellQuote(Wallpaper.dir + "/jollof")} && qs ipc call wallpaper random`])
+                    Icon { name: "auto_awesome"; color: Theme.secondaryContainerText } Label { text: "Generate new set"; color: Theme.secondaryContainerText; font.weight: Font.DemiBold } }
+                Pill { color: Theme.secondaryContainer; onClicked: Quickshell.execDetached(["xdg-open", Wallpaper.dir])
+                    Icon { name: "folder_open"; color: Theme.secondaryContainerText } Label { text: "Open folder"; color: Theme.secondaryContainerText; font.weight: Font.DemiBold } }
+                Item { Layout.fillWidth: true }
+                Label { text: Wallpaper.theming ? "Applying colours…" : Wallpaper.list.length + " wallpapers"; color: Theme.surfaceVariantText }
+            }
+            SettingRow { title: "Wallpaper folder"; description: "Images here (and in subfolders) appear above"
+                TextField { text: app.cfg.wallpaperDir; placeholder: Paths.defaultWallpaperDir; onCommitted: t => app.cfg.wallpaperDir = t } }
+            SettingRow { title: "Parallax"; description: "The wallpaper drifts as you move between workspaces"
+                Switch { checked: app.cfg.parallax; onToggled: c => app.cfg.parallax = c } }
+            SettingRow { title: "Desktop clock"
+                Switch { checked: app.cfg.desktop.clock; onToggled: c => app.cfg.desktop.clock = c } }
+
+            Heading { text: "Colours" }
+            SettingRow { title: "Mode"
+                Segmented { current: app.cfg.themeMode; options: [{ value: "light", label: "Light", icon: "light_mode" }, { value: "dark", label: "Dark", icon: "dark_mode" }]; onSelected: v => app.cfg.themeMode = v } }
+            SettingRow { title: "Colours from wallpaper"; description: "Material You palette extracted with matugen; also themes Hyprland, foot, GTK and btop"
+                Switch { checked: app.cfg.dynamicColors; onToggled: c => app.cfg.dynamicColors = c } }
+            SettingRow {
+                visible: !app.cfg.dynamicColors
+                title: "Accent colour"
+                Repeater {
+                    model: ["#8f6cd6", "#3e8ed0", "#29a3a3", "#46a758", "#e2b93d", "#e5733d", "#e5484d", "#c85ec7"]
+                    Rectangle {
+                        required property string modelData
+                        implicitWidth: 30; implicitHeight: 30; radius: 15
+                        color: modelData
+                        border.width: app.cfg.accentColor === modelData ? 3 : 0
+                        border.color: Theme.surfaceText
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.cfg.accentColor = parent.modelData }
+                    }
+                }
+            }
+            SettingRow { title: "Palette style"; description: "matugen scheme used to build the colours" }
+            Flow {
+                Layout.fillWidth: true
+                spacing: Theme.spacingXS
+                Repeater {
+                    model: ["tonal-spot", "vibrant", "expressive", "content", "fidelity", "fruit-salad", "rainbow", "neutral", "monochrome"]
+                    Pill {
+                        id: chip
+                        required property string modelData
+                        readonly property bool on: app.cfg.scheme === modelData
+                        implicitHeight: 34
+                        color: on ? Theme.secondaryContainer : "transparent"
+                        border.width: on ? 0 : 1
+                        border.color: Theme.outline
+                        onClicked: app.cfg.scheme = modelData
+                        Icon { visible: chip.on; name: "check"; size: 16; color: Theme.secondaryContainerText }
+                        Label { text: chip.modelData.replace("-", " "); color: chip.on ? Theme.secondaryContainerText : Theme.surfaceText }
+                    }
+                }
+            }
+
+            Heading { text: "Shape & motion" }
+            SettingRow { title: "Corner roundness"
+                Slider { implicitWidth: 220; value: app.cfg.cornerScale - 0.25; to: 1.5; onMoved: v => app.cfg.cornerScale = Math.round((v + 0.25) * 20) / 20 }
+                Number { text: Math.round(app.cfg.cornerScale * 100) + "%" } }
+            SettingRow { title: "Animations"
+                Switch { checked: app.cfg.animations; onToggled: c => app.cfg.animations = c } }
+        }
+    }
+
+    Component {
+        id: barPage
+        ColumnLayout {
+            spacing: Theme.spacingS
+            SettingRow { title: "Position"
+                Segmented { current: app.cfg.bar.position; options: [{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }]; onSelected: v => app.cfg.bar.position = v } }
+            SettingRow { title: "System stats"; description: "CPU, memory and temperature (click opens btop)"
+                Switch { checked: app.cfg.bar.showSysStats; onToggled: c => app.cfg.bar.showSysStats = c } }
+            SettingRow { title: "24-hour clock"
+                Switch { checked: app.cfg.bar.use24h; onToggled: c => app.cfg.bar.use24h = c } }
+            SettingRow { title: "Show seconds"
+                Switch { checked: app.cfg.bar.showSeconds; onToggled: c => app.cfg.bar.showSeconds = c } }
+            SettingRow { title: "Workspace indicators"; description: "Minimum number shown (more appear as you use them)"
+                Slider { implicitWidth: 220; value: app.cfg.bar.workspaces - 1; to: 9; onMoved: v => app.cfg.bar.workspaces = Math.round(v) + 1 }
+                Number { text: app.cfg.bar.workspaces } }
+        }
+    }
+
+    Component {
+        id: dockPage
+        ColumnLayout {
+            spacing: Theme.spacingS
+            SettingRow { title: "Show dock"
+                Switch { checked: app.cfg.dock.enabled; onToggled: c => app.cfg.dock.enabled = c } }
+            SettingRow { title: "Auto-hide"; description: "Slides away until the pointer reaches the bottom edge"
+                Switch { checked: app.cfg.dock.autoHide; onToggled: c => app.cfg.dock.autoHide = c } }
+            Heading { text: "Pinned apps" }
+            Repeater {
+                model: app.cfg.dock.pinned
+                SettingRow {
+                    id: pinRow
+                    required property string modelData
+                    required property int index
+                    readonly property var entry: DesktopEntries.byId(modelData) ?? DesktopEntries.heuristicLookup(modelData)
+                    title: entry?.name ?? modelData
+                    description: entry ? modelData : modelData + " (not installed)"
+                    IconImage { implicitSize: 28; source: pinRow.entry?.icon ? Quickshell.iconPath(pinRow.entry.icon, true) : "" }
+                    IconButton { icon: "arrow_upward"; size: 32; onClicked: { const p = app.cfg.dock.pinned.slice(); if (index > 0) { [p[index - 1], p[index]] = [p[index], p[index - 1]]; app.cfg.dock.pinned = p; } } }
+                    IconButton { icon: "delete"; size: 32; onClicked: app.cfg.dock.pinned = app.cfg.dock.pinned.filter((_, i) => i !== index) }
+                }
+            }
+            SettingRow {
+                title: "Add an app"
+                description: "Desktop entry id or name, e.g. org.gnome.Nautilus or firefox"
+                TextField {
+                    placeholder: "app id"
+                    onCommitted: t => { if (t.trim()) app.cfg.dock.pinned = app.cfg.dock.pinned.concat([t.trim()]); text = ""; }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: notifPage
+        ColumnLayout {
+            spacing: Theme.spacingS
+            SettingRow { title: "Do not disturb"; description: "Hide popups; critical notifications still show"
+                Switch { checked: app.cfg.notifications.dnd; onToggled: c => app.cfg.notifications.dnd = c } }
+            SettingRow { title: "Popup duration"
+                Slider { implicitWidth: 220; value: app.cfg.notifications.timeout - 2; to: 18; onMoved: v => app.cfg.notifications.timeout = Math.round(v) + 2 }
+                Number { text: app.cfg.notifications.timeout + " s" } }
+            SettingRow { title: "History size"
+                Slider { implicitWidth: 220; value: app.cfg.notifications.historyLimit - 20; to: 480; onMoved: v => app.cfg.notifications.historyLimit = Math.round(v / 10) * 10 + 20 }
+                Number { text: app.cfg.notifications.historyLimit } }
+            SettingRow { title: "Clear history"; description: Notifs.history.length + " stored"
+                Pill { color: Theme.errorContainer; onClicked: Notifs.clearAll()
+                    Label { text: "Clear"; color: Theme.errorContainerText; font.weight: Font.DemiBold } } }
+            SettingRow { title: "Send a test notification"
+                Pill { color: Theme.secondaryContainer
+                    onClicked: Quickshell.execDetached(["notify-send", "-a", "jollof", "-A", "ok=Nice", "Hello from jollof", "Notifications are working"])
+                    Label { text: "Send"; color: Theme.secondaryContainerText; font.weight: Font.DemiBold } } }
+        }
+    }
+
+    Component {
+        id: powerPage
+        ColumnLayout {
+            spacing: Theme.spacingS
+            component Minutes: RowLayout {
+                id: mins
+                property int value
+                property int max: 60
+                signal changed(int v)
+                Slider { implicitWidth: 220; value: mins.value; to: mins.max; onMoved: v => mins.changed(Math.round(v)) }
+                Number { text: mins.value === 0 ? "Never" : mins.value + " min" }
+            }
+            SettingRow { title: "Lock after"; description: "Idle time before the lock screen appears"
+                Minutes { value: app.cfg.idle.lockMinutes; onChanged: v => app.cfg.idle.lockMinutes = v } }
+            SettingRow { title: "Screen off after"
+                Minutes { value: app.cfg.idle.screenOffMinutes; onChanged: v => app.cfg.idle.screenOffMinutes = v } }
+            SettingRow { title: "Suspend after"
+                Minutes { value: app.cfg.idle.suspendMinutes; max: 120; onChanged: v => app.cfg.idle.suspendMinutes = v } }
+            SettingRow { title: "Keep awake"; description: "Pause all of the above for now (also in the control centre)"
+                Switch { checked: Idle.caffeine; onToggled: c => Idle.caffeine = c } }
+            SettingRow { visible: PowerProfile.available; title: "Power mode"
+                Segmented { current: PowerProfile.profile; options: [{ value: "power-saver", label: "Saver" }, { value: "balanced", label: "Balanced" }, { value: "performance", label: "Performance" }]
+                    onSelected: v => { Quickshell.execDetached(["powerprofilesctl", "set", v]); PowerProfile.profile = v; } } }
+        }
+    }
+
+    Component {
+        id: nightPage
+        ColumnLayout {
+            spacing: Theme.spacingS
+            SettingRow { title: "Night light"; description: "Warmer colours with hyprsunset"
+                Switch { checked: app.cfg.nightLight.enabled; onToggled: c => app.cfg.nightLight.enabled = c } }
+            SettingRow { title: "Temperature"
+                Slider { implicitWidth: 220; value: app.cfg.nightLight.temperature - 2500; to: 4000; onMoved: v => app.cfg.nightLight.temperature = Math.round(v / 100) * 100 + 2500 }
+                Number { text: app.cfg.nightLight.temperature + " K" } }
+        }
+    }
+
+    Component {
+        id: weatherPage
+        ColumnLayout {
+            spacing: Theme.spacingS
+            SettingRow { title: "Weather"; description: "Shown in the calendar. Uses Open-Meteo (no account); requests start only once enabled."
+                Switch { checked: app.cfg.weather.enabled; onToggled: c => app.cfg.weather.enabled = c } }
+            SettingRow { title: "City"
+                TextField { text: app.cfg.weather.city; placeholder: "e.g. Lagos"; onCommitted: t => app.cfg.weather.city = t } }
+            SettingRow { title: "Fahrenheit"
+                Switch { checked: app.cfg.weather.fahrenheit; onToggled: c => app.cfg.weather.fahrenheit = c } }
+            SettingRow {
+                visible: Weather.ready
+                title: Weather.place + ": " + Math.round(Weather.temp) + Weather.unit + ", " + Weather.describe(Weather.code)
+                icon: Weather.glyph(Weather.code, Weather.isDay)
+            }
+        }
+    }
+
+    Component {
+        id: appsPage
+        ColumnLayout {
+            spacing: Theme.spacingS
+            SettingRow { title: "Terminal"; TextField { text: app.cfg.apps.terminal; onCommitted: t => app.cfg.apps.terminal = t } }
+            SettingRow { title: "File manager"; TextField { text: app.cfg.apps.fileManager; onCommitted: t => app.cfg.apps.fileManager = t } }
+            SettingRow { title: "Browser"; TextField { text: app.cfg.apps.browser; onCommitted: t => app.cfg.apps.browser = t } }
+            SettingRow { title: "Web search"; description: "%s is replaced by the query"
+                TextField { text: app.cfg.apps.searchUrl; onCommitted: t => app.cfg.apps.searchUrl = t } }
+            Label {
+                Layout.topMargin: Theme.spacingM
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.surfaceVariantText
+                text: "Keybinds use the JOLLOF table at the top of ~/.config/hypr/hyprland.lua; override it in ~/.config/hypr/user.lua."
+            }
+        }
+    }
+
+    Component {
+        id: keybindsPage
+        ColumnLayout {
+            id: kb
+            spacing: Theme.spacingXS
+            property var binds: []
+            property string filter: ""
+            function mods(mask) {
+                const names = [[64, "Super"], [4, "Ctrl"], [8, "Alt"], [1, "Shift"]];
+                return names.filter(([bit]) => mask & bit).map(([, n]) => n);
+            }
+            function keyName(k) {
+                const map = { "space": "Space", "Return": "Enter", "period": ".", "comma": ",", "Escape": "Esc", "mouse:272": "Left drag", "mouse:273": "Right drag",
+                              "mouse_down": "Scroll down", "mouse_up": "Scroll up", "Print": "PrtSc" };
+                return map[k] ?? (k.length === 1 ? k.toUpperCase() : k.replace("XF86", "").replace("switch:on:", ""));
+            }
+            Process {
+                running: true
+                command: ["hyprctl", "-j", "binds"]
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        try {
+                            const seen = {};
+                            kb.binds = JSON.parse(text).filter(b => b.description).filter(b => {
+                                const k = b.modmask + b.key;
+                                if (seen[k]) return false;
+                                return seen[k] = true;
+                            });
+                        } catch (e) {}
+                    }
+                }
+            }
+            TextField { Layout.fillWidth: true; placeholder: "Filter keybinds…"; onCommitted: t => kb.filter = t.toLowerCase() }
+            Item { implicitHeight: Theme.spacingS }
+            Repeater {
+                model: kb.binds.filter(b => !kb.filter || b.description.toLowerCase().includes(kb.filter) || b.key.toLowerCase().includes(kb.filter))
+                Rectangle {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    implicitHeight: 44
+                    radius: Theme.radiusM
+                    color: Theme.surfaceContainerLow
+                    RowLayout {
+                        anchors { fill: parent; leftMargin: Theme.spacingL; rightMargin: Theme.spacingM }
+                        Label { Layout.fillWidth: true; text: modelData.description }
+                        Repeater {
+                            model: kb.mods(modelData.modmask).concat([kb.keyName(modelData.key)])
+                            Rectangle {
+                                required property string modelData
+                                implicitHeight: 26
+                                implicitWidth: Math.max(26, keyLbl.implicitWidth + 14)
+                                radius: 7
+                                color: Theme.surfaceContainerHighest
+                                border.width: 1
+                                border.color: Theme.outlineVariant
+                                Label { id: keyLbl; anchors.centerIn: parent; text: modelData; font.family: Theme.monoFont; font.pixelSize: Theme.fontSizeSmall }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: aboutPage
+        ColumnLayout {
+            id: about
+            spacing: Theme.spacingS
+            property string versions: ""
+            Process {
+                running: true
+                command: ["sh", "-c", "printf 'Hyprland\\t%s\\n' \"$(hyprctl version -j 2>/dev/null | sed -n 's/.*\"tag\": \"\\([^\"]*\\)\".*/\\1/p' | head -1)\"; printf 'Quickshell\\t%s\\n' \"$(quickshell --version 2>/dev/null | head -1 | cut -d' ' -f2)\"; printf 'jollof CLI\\t%s\\n' \"$(jollof version 2>/dev/null | cut -d' ' -f2)\"; printf 'matugen\\t%s\\n' \"$(matugen --version 2>/dev/null | cut -d' ' -f2)\""]
+                stdout: StdioCollector { onStreamFinished: about.versions = text }
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 120
+                radius: Theme.radiusXXL
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Theme.primaryContainer }
+                    GradientStop { position: 1; color: Theme.tertiaryContainer }
+                }
+                ColumnLayout {
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: Theme.spacingXL }
+                    spacing: 0
+                    Label { text: "jollof"; font.pixelSize: 40; font.weight: Font.Bold; color: Theme.primaryContainerText }
+                    Label { text: "A Material You desktop for Hyprland, built on Quickshell"; color: Theme.primaryContainerText }
+                }
+            }
+            Repeater {
+                model: about.versions.split("\n").filter(l => l)
+                SettingRow {
+                    required property string modelData
+                    title: modelData.split("\t")[0]
+                    Label { text: modelData.split("\t")[1] || "—"; color: Theme.surfaceVariantText; font.family: Theme.monoFont }
+                }
+            }
+            Label {
+                Layout.topMargin: Theme.spacingM
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.surfaceVariantText
+                text: "Design adapted from dux-shell (DankMaterialShell) and crawraps/widgets-collection, both MIT. See ~/.config/quickshell/THIRD_PARTY.md."
+            }
+        }
+    }
+}

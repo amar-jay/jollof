@@ -1,41 +1,40 @@
--- Minimal config for testing a dev build of Hyprland (0.57+ uses Lua configs).
--- The bar is Quickshell, loaded from ~/.config/quickshell/shell.qml.
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+-- jollof Hyprland config (Hyprland 0.57+, Lua).
+--
+--   jollof/colors.lua     generated from the wallpaper by `jollof theme apply`
+--   jollof/look.lua       gaps, borders, blur, shadows, animations
+--   jollof/input.lua      keyboard, touchpad, gestures
+--   jollof/rules.lua      window and layer rules
+--   jollof/binds.lua      keybinds (each has a description; see Settings → Keybinds)
+--   jollof/autostart.lua  shell, clipboard history, agents
+--   user.lua              optional personal overrides, loaded last and never overwritten
 
+-- JOLLOF_SCALE overrides the automatic (DPI-based) scale, e.g. for the headless test session.
+local scale = os.getenv("JOLLOF_SCALE")
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = scale and tonumber(scale) or "auto" })
+
+-- Environment for apps launched from the session
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("GDK_BACKEND", "wayland,x11,*")
+hl.env("SDL_VIDEODRIVER", "wayland")
+hl.env("CLUTTER_BACKEND", "wayland")
+hl.env("MOZ_ENABLE_WAYLAND", "1")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
--- Colours generated from the wallpaper by `jollof theme apply` (falls back to defaults).
-local ok, colors = pcall(require, "jollof.colors")
-if not ok then
-    colors = { active_border = "rgba(d0bcffee)", inactive_border = "rgba(49454faa)", shadow = "rgba(00000099)" }
-end
+-- Programs used by binds; the shell's Settings → Apps has its own copy for the launcher.
+JOLLOF = {
+    terminal    = "foot",
+    fileManager = "nautilus",
+    browser     = "firefox",
+}
 
-hl.config({
-    general     = {
-        gaps_in = 4, gaps_out = 8, border_size = 2,
-        col = { active_border = colors.active_border, inactive_border = colors.inactive_border },
-    },
-    decoration  = { rounding = 6 },
-    animations  = { enabled = false },   -- keeps software/nested sessions snappy
-    misc        = { disable_hyprland_logo = true, disable_splash_rendering = true },
-    debug       = { disable_logs = false, enable_stdout_logs = true },
-})
+require("jollof.look")
+require("jollof.input")
+require("jollof.rules")
+require("jollof.binds")
+require("jollof.autostart")
 
-local mod = "SUPER"
-hl.bind(mod .. " + Return",      hl.dsp.exec_cmd("foot"))
-hl.bind(mod .. " + Q",           hl.dsp.window.close())
-hl.bind(mod .. " + SHIFT + E",   hl.dsp.exit())
-hl.bind(mod .. " + SHIFT + R",   hl.dsp.exec_cmd("pkill -x quickshell; quickshell"))  -- reload bar
-hl.bind(mod .. " + space",       hl.dsp.exec_cmd("qs ipc call launcher toggle"))
-hl.bind(mod .. " + V",           hl.dsp.exec_cmd("qs ipc call launcher open ';'"))
-hl.bind(mod .. " + period",      hl.dsp.exec_cmd("qs ipc call launcher open ':'"))
-hl.bind(mod .. " + 1",           hl.dsp.focus({ workspace = 1 }))
-hl.bind(mod .. " + 2",           hl.dsp.focus({ workspace = 2 }))
-
-hl.on("hyprland.start", function()
-    hl.exec_cmd("wl-paste --type text --watch cliphist store")    -- clipboard history
-    hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("quickshell")   -- reads ~/.config/quickshell/shell.qml
-    hl.exec_cmd("foot")
-end)
+pcall(require, "user")

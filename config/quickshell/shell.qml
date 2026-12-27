@@ -12,6 +12,7 @@ import qs.calendar
 import qs.lock
 import qs.powermenu
 import qs.overview
+import qs.settings
 import qs.services
 import qs.notifications
 import qs.osd
@@ -41,4 +42,5 @@ ShellRoot {
     Component.onCompleted: [NightLight.enabled, PowerProfile.available, Brightness.available, Weather.enabled, Recorder.recording]
     Osd {}
     Overview {}
+    SettingsApp {}
 }

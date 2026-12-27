@@ -23,7 +23,7 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Theme.withAlpha(Theme.surface, 0.94)
+        color: Theme.withAlpha(Theme.surface, Theme.panelAlpha)
         border.color: Theme.outlineVariant
         border.width: 1
     }
